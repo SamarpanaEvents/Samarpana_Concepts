@@ -8,7 +8,6 @@ import { CartProvider } from "./context/CartContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import CartDrawer from "./components/CartDrawer";
-import AuthCallback from "./components/AuthCallback";
 import Home from "./pages/Home";
 import Services from "./pages/Services";
 import CategoryPage from "./pages/CategoryPage";
@@ -82,8 +81,6 @@ const ProtectedRoute = ({ roles, children }) => {
 };
 
 const AppRoutes = () => {
-  const location = useLocation();
-  if (location.hash?.includes("session_id=")) return <AuthCallback />;
   return (
     <Routes>
       <Route path="/" element={<Home />} />

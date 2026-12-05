@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { formatApiError } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
+import GoogleSignIn from "../components/GoogleSignIn";
 import { Eyebrow } from "../components/Reveal";
 
 export default function Join() {
@@ -49,6 +50,8 @@ export default function Join() {
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create account"}
           </button>
         </form>
+
+        <GoogleSignIn />
 
         <p className="mt-8 text-center text-sm text-sage">
           Already have an account? <Link to="/login" data-testid="join-to-login-link" className="font-bold text-golddeep hover:text-gold">Sign in</Link>

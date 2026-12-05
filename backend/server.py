@@ -204,10 +204,12 @@ async def startup():
             }, conn=conn, ignore_conflict=True)
 
 
+from google_oauth import router as google_router  # noqa: E402
 from routes_ext import router as ext_router  # noqa: E402
 
 app.include_router(api_router)
 app.include_router(ext_router)
+app.include_router(google_router)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,

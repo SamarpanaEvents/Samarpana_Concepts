@@ -37,7 +37,7 @@ def set_auth_cookies(response, user_id: str, email: str) -> None:
 
 
 def public_user(user: dict) -> dict:
-    return {k: v for k, v in user.items() if k != "password_hash"}
+    return {k: v for k, v in user.items() if k not in {"password_hash", "google_subject"}}
 
 
 def _bearer(request: Request) -> str:

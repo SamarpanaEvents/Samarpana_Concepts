@@ -5,7 +5,6 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import List, Literal, Optional
 
-import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
@@ -81,10 +80,6 @@ class RegisterIn(BaseModel):
 class LoginIn(BaseModel):
     email: EmailStr
     password: str
-
-
-class GoogleIn(BaseModel):
-    session_id: str = Field(min_length=5)
 
 
 class ToggleFavIn(BaseModel):
@@ -193,42 +188,6 @@ async def auth_refresh(request: Request, response: Response):
         raise HTTPException(status_code=401, detail="User not found")
     set_auth_cookies(response, user["user_id"], user["email"])
     return {"ok": True}
-
-
-@router.post("/auth/google")
-async def auth_google(input: GoogleIn, response: Response):
-    try:
-        async with httpx.AsyncClient(timeout=15) as client:
-            r = await client.get(
-                "https://api.emergent.sh/auth/v1/env/oauth/session-data",
-                headers={"X-Session-ID": input.session_id},
-            )
-    except httpx.HTTPError:
-        raise HTTPException(status_code=502, detail="Could not verify Google session")
-    if r.status_code != 200:
-        raise HTTPException(status_code=401, detail="Invalid Google session")
-    data = r.json()
-    email = data["email"].lower()
-
-    async with connection() as conn:
-        user = await one("""
-            insert into samarpana.users as users (user_id, email, name, role, picture)
-            values (%s, %s, coalesce(%s, %s), 'family', %s)
-            on conflict (email) do update
-            set picture = excluded.picture, name = coalesce(%s, users.name)
-            returning *
-        """, (
-            f"user_{uuid.uuid4().hex[:12]}", email, data.get("name"), email.split("@")[0],
-            data.get("picture"), data.get("name"),
-        ), conn=conn)
-        await query("""
-            insert into samarpana.user_sessions (user_id, session_token, expires_at)
-            values (%s, %s, %s)
-            on conflict (session_token) do update set expires_at = excluded.expires_at
-            where user_sessions.user_id = excluded.user_id
-        """, (user["user_id"], data["session_token"], _now() + timedelta(days=7)), conn=conn)
-    response.set_cookie(key="session_token", value=data["session_token"], httponly=True, secure=True, samesite="none", max_age=604800, path="/")
-    return {"user": public_user(user)}
 
 
 # ---------------- favorites & basket ----------------
