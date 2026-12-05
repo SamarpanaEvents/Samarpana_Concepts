@@ -1,0 +1,244 @@
+{
+  "project_name": "Samarpana Concepts - Kerala Event & Wedding Marketplace",
+  "app_type": "marketplace hybrid fullstack (React + FastAPI + MongoDB)",
+  "art_direction": {
+    "concept": "Kerala Festival Opulence & Modern Editorial Luxury",
+    "cultural_anchors": [
+      "Deep Nilavukal & Temple Greens (#08281E / #0D3B2E)",
+      "Traditional Kerala Kasavu Warm Ivory / Bone Silk (#FAF6EE / #F4EEDB)",
+      "Anjanam Antique Gold & Brass (#D4AF37 / #C59B27 / #E5C365)",
+      "Theyyam Vermilion & Saffron Accent (#C92A2A / #D9480F / #B02A37)"
+    ],
+    "mood": "Reverent yet ultra-contemporary wedding & celebration concierge. A fusion of Kerala classical temple aesthetics (Pookkalam symmetry, brass Nilavilakku warmth, Kasavu gold borders) and Awwwards-grade kinetic typography with crisp Bento architectural layouts.",
+    "signature_moments": [
+      "Kinetic Hero: Line-by-line staggered mask reveal for typography + floating live Kerala stats pill",
+      "Slow Editorial Ribbon (Marquee): Low-contrast warm ivory banner with antique gold glyphs drifting at 35s loop",
+      "Interactive Muhurtham Calendar & Smart Budget Estimator interactive card modals",
+      "Category Bento with asymmetrical Tetris weighting (Hero span for Photography & Venue, Square for Caterers & Makeup)",
+      "Vendor Profile drawer/page with verified badge, package breakdown, add-to-enquiry basket & direct booking checkout"
+    ]
+  },
+  "typography": {
+    "font_family_heading": "Cormorant Garamond, Bodoni Moda, Playfair Display, serif",
+    "font_family_body": "Plus Jakarta Sans, Manrope, sans-serif",
+    "font_family_mono": "JetBrains Mono, monospace",
+    "rules": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-serif font-medium tracking-tight text-[#0D3B2E] dark:text-[#FAF6EE] leading-[1.08]",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-serif font-normal tracking-tight text-[#0D3B2E] dark:text-[#FAF6EE]",
+      "h3": "text-xl sm:text-2xl font-serif font-medium text-[#1A4D3E] dark:text-[#E8DFC8]",
+      "h4": "text-lg sm:text-xl font-sans font-semibold tracking-normal text-[#1A4D3E] dark:text-[#E8DFC8]",
+      "body": "text-sm sm:text-base font-sans font-normal leading-relaxed text-[#2C3E35] dark:text-[#D1DDD6]",
+      "eyebrow_label": "text-xs uppercase font-mono tracking-[0.22em] text-[#C59B27] font-semibold",
+      "hero_ceiling_rule": "Ceiling is strictly text-6xl. Never exceed text-6xl for hero headings. No text-7xl or text-8xl."
+    },
+    "google_fonts_embed": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+  },
+  "colors": {
+    "palette": {
+      "kerala_green_deep": "#08281E",
+      "kerala_green_primary": "#0D3B2E",
+      "kerala_green_light": "#1B5242",
+      "kasavu_ivory": "#FAF6EE",
+      "kasavu_sand": "#F2EAD8",
+      "antique_gold": "#C59B27",
+      "gold_hover": "#B3891D",
+      "gold_subtle": "#F6E8BF",
+      "theyyam_vermilion": "#C92A2A",
+      "card_surface_light": "#FFFFFF",
+      "card_surface_tint": "#FCFAF6",
+      "border_gold_muted": "rgba(197, 155, 39, 0.22)",
+      "border_green_muted": "rgba(13, 59, 46, 0.12)",
+      "text_main": "#12261E",
+      "text_muted": "#526B60"
+    },
+    "dark_palette": {
+      "background": "#061B14",
+      "card_surface": "#0A241C",
+      "card_surface_elevated": "#0F3227",
+      "foreground": "#FAF6EE",
+      "border": "rgba(197, 155, 39, 0.18)"
+    },
+    "rules": {
+      "no_generic_gradients": "Avoid modern AI purple/violet gradients (#7351B7 is strictly forbidden). Use warm organic gold-tinted paper textures, subtle inner glows, and 1px gold hairline borders.",
+      "contrast": "All text on ivory or deep green maintains APCA/WCAG AA minimum 4.5:1 ratio."
+    }
+  },
+  "brand_identity": {
+    "brand_name": "Samarpana Concepts",
+    "tagline": "Curated Celebrations & Kerala Event Concierge",
+    "tagline_malayalam_sub": "കേരളത്തിന്റെ പാരമ്പര്യവും പ്രൗഢിയും ഇഴചേർത്ത മംഗളവേദികൾ",
+    "stats": [
+      { "label": "Verified Kerala Vendors", "value": "240+", "subtext": "Curated through 3-tier vetting" },
+      { "label": "Pincodes Covered", "value": "5,000+", "subtext": "Across all 14 Kerala districts" },
+      { "label": "Specialized Categories", "value": "16", "subtext": "From Mandapam to Sadya feast" },
+      { "label": "Celebrations Orchestrated", "value": "12,800+", "subtext": "4.92 / 5 satisfaction rating" }
+    ],
+    "svg_logo": {
+      "concept": "Twin golden Nilavilakku flame stylised into an infinity knot intersecting a lotus petal",
+      "svg_code": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg' className='w-9 h-9 text-[#C59B27]'><path d='M24 4C24 4 28 14 36 18C28 22 24 32 24 32C24 32 20 22 12 18C20 14 24 4 24 4Z' fill='currentColor' fillOpacity='0.9'/><circle cx='24' cy='24' r='18' stroke='currentColor' strokeWidth='1.5' strokeDasharray='2 3'/><path d='M24 32V44M18 44H30' stroke='currentColor' strokeWidth='2' strokeLinecap='round'/></svg>"
+    }
+  },
+  "image_urls": {
+    "hero_banner": {
+      "url": "https://images.unsplash.com/photo-1727430256509-0f897d6f4765?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwxfHxrZXJhbGElMjB3ZWRkaW5nfGVufDB8fHx8MTc5NjQ2NTYxOHww&ixlib=rb-4.1.0&q=85",
+      "description": "Kerala bride & groom adorned in traditional attire standing under an opulent canopy of jasmine and marigolds",
+      "placement": "Hero kinetic showcase section with gold rim framing and soft dark-green gradient vignette"
+    },
+    "spotlight_photography": {
+      "url": "https://images.unsplash.com/photo-1715285977649-4a83c0820399?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHw0fHxrZXJhbGElMjB3ZWRkaW5nfGVufDB8fHx8MTc5NjQ2NTYxOHww&ixlib=rb-4.1.0&q=85",
+      "description": "Intimate wedding couple candid moment amidst lotus pond in traditional mundu and saree",
+      "placement": "Vendor Spotlight Hero Feature (Aranya Wedding Stories, Kochi)"
+    },
+    "venue_and_mandapam": {
+      "url": "https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwxfHx0cmFkaXRpb25hbCUyMGluZGlhbiUyMHdlZGRpbmclMjBkZWNvciUyMGdvbGR8ZW58MHx8fHwxNzk2NDY1NjE4fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Grand ballroom with floral canopy mandapam and chandelier glow",
+      "placement": "Category Bento dominant card: Royal Heritage Venues & Decor"
+    },
+    "bridal_and_jewellery": {
+      "url": "https://images.unsplash.com/photo-1727430228383-aa1fb59db8bf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwyfHxrZXJhbGElMjB3ZWRkaW5nfGVufDB8fHx8MTc5NjQ2NTYxOHww&ixlib=rb-4.1.0&q=85",
+      "description": "Kerala bride portrait in golden Kasavu saree, temple jewellery and jasmine",
+      "placement": "Makeup & Styling / Bridal Fashion spotlight card"
+    },
+    "catering_and_sadya": {
+      "url": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBmZWFzdCUyMGNhdGVyaW5nfGVufDB8fHx8MTc5NjQ2NTYyM3ww&ixlib=rb-4.1.0&q=85",
+      "description": "Rich traditional wedding feast catering presentation",
+      "placement": "Traditional Sadya & Continental Catering showcase card"
+    },
+    "decor_details_gold": {
+      "url": "https://images.unsplash.com/photo-1606293926249-ed22e446d476?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHw0fHx0cmFkaXRpb25hbCUyMGluZGlhbiUyMHdlZGRpbmclMjBkZWNvciUyMGdvbGR8ZW58MHx8fHwxNzk2NDY1NjE4fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Intricate gold bangles and wedding ornament details",
+      "placement": "Gifts, Keepsakes & Jewellery rental category card"
+    }
+  },
+  "the_16_categories": [
+    { "id": "makeup-styling", "title": "Makeup & Styling", "malayalam": "മേക്കപ്പ് & ബ്യൂട്ടി", "count": "38 Artists", "icon": "Sparkles", "tag": "Bridal Specialist" },
+    { "id": "mehandi", "title": "Mehandi Designers", "malayalam": "മൈലാഞ്ചി ഡിസൈനർമാർ", "count": "24 Artists", "icon": "Feather", "tag": "Organic Henna" },
+    { "id": "anchor-emcee", "title": "Anchor / Emcee", "malayalam": "അവതാരികമാർ / എംസി", "count": "19 Hosts", "icon": "Mic", "tag": "Bilingual Pro" },
+    { "id": "catering", "title": "Catering & Sadya", "malayalam": "കാറ്ററിംഗ് & സദ്യ", "count": "42 Caterers", "icon": "UtensilsCrossed", "tag": "Traditional Sadya" },
+    { "id": "photographers", "title": "Photographers", "malayalam": "ഫോട്ടോഗ്രാഫർമാർ", "count": "56 Studios", "icon": "Camera", "tag": "Candid & Cinema" },
+    { "id": "travel-assistance", "title": "Travel Assistance", "malayalam": "യാത്രാ സൗകര്യങ്ങൾ", "count": "15 Fleets", "icon": "Car", "tag": "Luxury Sedans & Vans" },
+    { "id": "entertainments", "title": "Entertainments", "malayalam": "വിനോദ പരിപാടികൾ", "count": "22 Troupes", "icon": "Music", "tag": "Chenda Melam & Bands" },
+    { "id": "event-decorations", "title": "Event Decorations", "malayalam": "ഡെക്കറേഷൻസ്", "count": "48 Designers", "icon": "Flower2", "tag": "Floral Mandapam" },
+    { "id": "live-performances", "title": "Live Performances", "malayalam": "തത്സമയ സംഗീതം", "count": "20 Artists", "icon": "Guitar", "tag": "Acoustic & Fusion" },
+    { "id": "event-management", "title": "Event Management", "malayalam": "ഇവന്റ് മാനേജ്മെന്റ്", "count": "29 Companies", "icon": "Briefcase", "tag": "End-to-End Orchestration" },
+    { "id": "cakes-desserts", "title": "Cakes & Desserts", "malayalam": "കേക്കുകൾ & മധുരങ്ങൾ", "count": "31 Bakers", "icon": "Cake", "tag": "Multi-tier Custom" },
+    { "id": "printing-invitations", "title": "Printing & Invitations", "malayalam": "ക്ഷണക്കത്തുകൾ", "count": "18 Presses", "icon": "Mail", "tag": "Laser-cut & Digital" },
+    { "id": "gifts-keepsakes", "title": "Gifts & Keepsakes", "malayalam": "സമ്മാനങ്ങൾ & ഓർമ്മകൾ", "count": "25 Artisans", "icon": "Gift", "tag": "Brass & Aranmula Souvenirs" },
+    { "id": "fashion-jewellery", "title": "Fashion & Jewellery Rentals", "malayalam": "വസ്ത്ര-ആഭരണ വാടക", "count": "17 Boutiques", "icon": "Gem", "tag": "Kasavu & Temple Gold" },
+    { "id": "event-coordinators", "title": "Event Coordinators", "malayalam": "കോർഡിനേറ്റർമാർ", "count": "14 Teams", "icon": "Users", "tag": "Day-of Logistics" },
+    { "id": "venue", "title": "Venues & Auditoriums", "malayalam": "വേദികൾ & ഓഡിറ്റോറിയങ്ങൾ", "count": "34 Locations", "icon": "Landmark", "tag": "Heritage & Waterfront" }
+  ],
+  "kerala_districts": [
+    "All Kerala",
+    "Ernakulam / Kochi",
+    "Thiruvananthapuram",
+    "Thrissur",
+    "Kozhikode (Calicut)",
+    "Kottayam",
+    "Kollam",
+    "Palakkad",
+    "Alappuzha",
+    "Kannur",
+    "Malappuram"
+  ],
+  "layout_and_grids": {
+    "header": {
+      "style": "Crystal Glass Sticky Nav (backdrop-blur-xl bg-[#FAF6EE]/85 dark:bg-[#08281E]/90 border-b border-[#C59B27]/20)",
+      "height": "h-20",
+      "elements": [
+        "Brand Logo mark + 'Samarpana Concepts' serif typography with subtext 'Kerala Concierge'",
+        "District / Pincode quick picker dropdown with live pincode detection",
+        "Nav links: Categories, Vendor Spotlight, Muhurtham & Budget Tools, How It Works, List Your Business",
+        "Enquiry Cart drawer trigger (with live badge counter) + 'Post Free Requirement' button"
+      ]
+    },
+    "hero_section": {
+      "pattern": "Asymmetric Split Hero + Floating Kerala Pincode / Service Search Matrix",
+      "animation": "Framer Motion line-by-line staggered reveal for heading + subtle gold particle drift or floating card parallax",
+      "search_bar": {
+        "fields": ["Service Category Select (16 categories)", "City / District Select", "Event Date Picker", "Search Button"],
+        "container_style": "p-3 sm:p-4 rounded-2xl bg-white/95 dark:bg-[#0D3B2E]/95 shadow-[0_20px_60px_rgba(8,40,30,0.12)] border border-[#C59B27]/30 backdrop-blur-md"
+      }
+    },
+    "stats_band": {
+      "style": "High-contrast Kasavu gold and deep green banner, 4-column balanced grid with border-r dividers and count-up counters"
+    },
+    "category_bento": {
+      "mode": "MODE A: TETRIS GRID (grid-cols-1 md:grid-cols-8 lg:grid-cols-12 gap-5 sm:gap-6)",
+      "hierarchy": [
+        "Card 1 (Photographers): col-span-12 md:col-span-8 row-span-2 - with imagery & sample portfolio strip",
+        "Card 2 (Venues): col-span-12 md:col-span-4 row-span-2 - with waterfront/heritage tags",
+        "Card 3 (Catering & Sadya): col-span-12 md:col-span-4 - high-taste food preview",
+        "Card 4 (Makeup & Styling): col-span-12 md:col-span-4 - bridal spotlight",
+        "Card 5 (Decorations): col-span-12 md:col-span-4 - floral mandapam tags",
+        "Cards 6 to 16: Dynamic 2-column or 3-column micro-grid with category icons, Malayalam subtitles, and quick filter links"
+      ]
+    },
+    "editorial_marquee": {
+      "style": "Editorial Kasavu Ribbon with 30s infinite scroll, separated by gold Kerala Urli/Diya SVG glyphs, listing traditional rituals and modern celebration services"
+    },
+    "planning_tools": {
+      "feature_1": "Kerala Muhurtham Finder (Chingam to Karkidakam traditional Malayalam calendar auspicious dates)",
+      "feature_2": "Interactive Event Budget Estimator (adjust guest count 100-2500, sliders for Sadya, Mandapam, Photography, Venue; instant cost breakdown)",
+      "feature_3": "Download / WhatsApp Estimate PDF Generator"
+    },
+    "enquiry_three_step": {
+      "step_1": "1. Explore Verified Talents (filter by Kerala district & budget)",
+      "step_2": "2. Build Your Event Basket (add packages or custom requests into single enquiry)",
+      "step_3": "3. Direct WhatsApp & Verified Booking Concierge with zero hidden markups"
+    },
+    "vendor_spotlight": {
+      "layout": "Curated 3-column card grid with verified badge, starting price in INR, ratings, reviews, location tag, and quick-enquire modal"
+    },
+    "vendor_registration_cta": {
+      "style": "Deep Kerala Green (#08281E) container with Kasavu gold border framing, dual CTAs: 'Register as Vendor' and 'Talk to Concierge'"
+    }
+  },
+  "interactive_components": {
+    "enquiry_cart_modal": {
+      "description": "Slide-over or Dialog basket containing selected vendors & packages with date, guest count, and direct lead submission to backend /api/enquiries",
+      "fields": ["Full Name", "Phone / WhatsApp (with +91 Kerala prefix)", "Event Date", "District / Venue Location", "Notes"]
+    },
+    "vendor_detail_modal": {
+      "description": "Rich profile modal showcasing portfolio photos, package tiers (e.g. Traditional Kasavu Package, Royal Waterfront Package), inclusions, pricing, and 'Add to Enquiry Basket' CTA"
+    },
+    "vendor_registration_modal": {
+      "description": "Lead capture dialog for Kerala event vendors to submit business name, category, district, phone, and Instagram link"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Follow the art direction: 'Samarpana Concepts' in rich Kerala festival tones (deep green #08281E, Kasavu ivory #FAF6EE, antique gold #C59B27). No default boring SaaS blues or generic violet gradients.",
+    "Implement Lenis smooth scrolling or smooth CSS momentum scrolling. Use Framer Motion for line-by-line staggered text reveals in the hero section.",
+    "Ensure all 16 original Eventkompany categories are represented with clean icons, Malayalam subtitles, and working search filters.",
+    "Build a fully functioning frontend connected with FastAPI backend (/api/vendors, /api/categories, /api/enquiries, /api/leads) with realistic Kerala vendor sample data (Kochi, Thrissur, Trivandrum, Kozhikode, Kottayam).",
+    "Include the working Enquiry Basket / Cart state allowing users to pick multiple vendors and submit an inquiry in one clean checkout experience.",
+    "Include both the Muhurtham Dates calendar widget and the interactive Kerala Wedding Budget Calculator (slider for guests, dynamic cost calculation).",
+    "Ensure every interactive element has a clear data-testid attribute (e.g., data-testid='hero-search-input', data-testid='category-filter-photographers', data-testid='enquiry-cart-trigger', data-testid='submit-enquiry-btn').",
+    "Header must use crystal glassmorphism and NEVER be transparent over text. Text contrast must meet APCA / WCAG AA standards."
+  ],
+  "accessibility_and_testing": {
+    "test_id_convention": "kebab-case, role-based",
+    "required_test_ids": [
+      "header-brand-logo",
+      "header-district-select",
+      "header-cart-btn",
+      "header-register-vendor-btn",
+      "hero-category-select",
+      "hero-district-select",
+      "hero-search-submit-btn",
+      "category-grid-container",
+      "category-item-*",
+      "vendor-card-*",
+      "vendor-detail-modal",
+      "add-to-enquiry-btn",
+      "enquiry-cart-drawer",
+      "enquiry-form-name",
+      "enquiry-form-phone",
+      "enquiry-form-submit",
+      "budget-calculator-slider",
+      "budget-calculator-total",
+      "muhurtham-date-card-*",
+      "vendor-lead-form-submit"
+    ]
+  }
+}
