@@ -5,7 +5,7 @@ import bcrypt
 import jwt
 from fastapi import HTTPException, Request
 
-from db import db
+from db import one
 
 JWT_ALGORITHM = "HS256"
 
@@ -51,7 +51,7 @@ async def get_current_user(request: Request) -> dict:
         try:
             payload = jwt.decode(token, os.environ["JWT_SECRET"], algorithms=[JWT_ALGORITHM])
             if payload.get("type") == "access":
-                user = await db.users.find_one({"user_id": payload["sub"]}, {"_id": 0})
+                user = await one("select * from samarpana.users where user_id = %s", (payload["sub"],))
                 if user:
                     return public_user(user)
         except jwt.ExpiredSignatureError:
@@ -63,7 +63,7 @@ async def get_current_user(request: Request) -> dict:
     if not st:
         st = _bearer(request)
     if st:
-        sess = await db.user_sessions.find_one({"session_token": st}, {"_id": 0})
+        sess = await one("select * from samarpana.user_sessions where session_token = %s", (st,))
         if not sess:
             raise HTTPException(status_code=401, detail="Invalid session")
         exp = sess["expires_at"]
@@ -73,7 +73,7 @@ async def get_current_user(request: Request) -> dict:
             exp = exp.replace(tzinfo=timezone.utc)
         if exp < datetime.now(timezone.utc):
             raise HTTPException(status_code=401, detail="Session expired")
-        user = await db.users.find_one({"user_id": sess["user_id"]}, {"_id": 0})
+        user = await one("select * from samarpana.users where user_id = %s", (sess["user_id"],))
         if not user:
             raise HTTPException(status_code=401, detail="User not found")
         return public_user(user)

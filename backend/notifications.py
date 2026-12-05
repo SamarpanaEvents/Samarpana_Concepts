@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-from db import db  # noqa: E402
+from db import insert  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -205,7 +205,7 @@ async def notify_new_enquiry(enq: dict) -> dict:
         result["wa_status"] = "skipped: CallMeBot not activated yet"
 
     try:
-        await db.notification_logs.insert_one(dict(result))
+        await insert("notification_logs", result)
     except Exception:
         pass
     logger.info("Enquiry notification for %s: email_ok=%s wa=%s", ref, result["email_ok"], result["wa_status"])

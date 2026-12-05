@@ -7,9 +7,11 @@ from typing import List, Literal, Optional
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
+from psycopg.errors import UniqueViolation
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from db import db
+from db import connection, insert, one, query, update
 from notifications import notify_new_enquiry
 from security import get_current_user, hash_password, public_user, set_auth_cookies, verify_password
 
@@ -100,7 +102,7 @@ class StatusIn(BaseModel):
 
 
 async def _check_lock(identifier: str):
-    doc = await db.login_attempts.find_one({"identifier": identifier}, {"_id": 0})
+    doc = await one("select * from samarpana.login_attempts where identifier = %s", (identifier,))
     if doc and doc.get("locked_until"):
         lu = doc["locked_until"]
         if isinstance(lu, str):
@@ -112,17 +114,16 @@ async def _check_lock(identifier: str):
 
 
 async def _register_fail(identifier: str):
-    await db.login_attempts.update_one(
-        {"identifier": identifier},
-        {"$inc": {"count": 1}, "$set": {"updated_at": _now().isoformat()}},
-        upsert=True,
-    )
-    doc = await db.login_attempts.find_one({"identifier": identifier}, {"_id": 0})
-    if doc and doc.get("count", 0) >= 5:
-        await db.login_attempts.update_one(
-            {"identifier": identifier},
-            {"$set": {"locked_until": (_now() + timedelta(minutes=15)).isoformat(), "count": 0}},
-        )
+    await query("""
+        insert into samarpana.login_attempts as attempts (identifier, count)
+        values (%s, 1)
+        on conflict (identifier) do update set
+            count = case when attempts.count >= 4 then 0 else attempts.count + 1 end,
+            locked_until = case when attempts.count >= 4 then now() + interval '15 minutes'
+                                else attempts.locked_until end,
+            updated_at = now()
+        where attempts.locked_until is null or attempts.locked_until <= now()
+    """, (identifier,))
 
 
 # ---------------- auth ----------------
@@ -130,14 +131,17 @@ async def _register_fail(identifier: str):
 @router.post("/auth/register")
 async def auth_register(input: RegisterIn, response: Response):
     email = input.email.lower()
-    if await db.users.find_one({"email": email}, {"_id": 0}):
+    if await one("select * from samarpana.users where email = %s", (email,)):
         raise HTTPException(status_code=400, detail="An account with this email already exists. Please sign in.")
     user_id = f"user_{uuid.uuid4().hex[:12]}"
     user = {
         "user_id": user_id, "email": email, "name": input.name, "role": "family",
         "password_hash": hash_password(input.password), "created_at": _now().isoformat(),
     }
-    await db.users.insert_one(user)
+    try:
+        await insert("users", user)
+    except UniqueViolation as exc:
+        raise HTTPException(status_code=400, detail="An account with this email already exists. Please sign in.") from exc
     set_auth_cookies(response, user_id, email)
     return {"user": public_user(user)}
 
@@ -147,11 +151,11 @@ async def auth_login(input: LoginIn, request: Request, response: Response):
     email = input.email.lower()
     identifier = f"{request.client.host if request.client else 'unknown'}:{email}"
     await _check_lock(identifier)
-    user = await db.users.find_one({"email": email}, {"_id": 0})
+    user = await one("select * from samarpana.users where email = %s", (email,))
     if not user or not user.get("password_hash") or not verify_password(input.password, user["password_hash"]):
         await _register_fail(identifier)
         raise HTTPException(status_code=401, detail="Incorrect email or password")
-    await db.login_attempts.delete_one({"identifier": identifier})
+    await query("delete from samarpana.login_attempts where identifier = %s", (identifier,))
     set_auth_cookies(response, user["user_id"], email)
     return {"user": public_user(user)}
 
@@ -160,7 +164,7 @@ async def auth_login(input: LoginIn, request: Request, response: Response):
 async def auth_logout(request: Request, response: Response, user=Depends(get_current_user)):
     st = request.cookies.get("session_token")
     if st:
-        await db.user_sessions.delete_one({"session_token": st})
+        await query("delete from samarpana.user_sessions where session_token = %s", (st,))
     for name in ("access_token", "refresh_token", "session_token"):
         response.delete_cookie(name, path="/")
     return {"ok": True}
@@ -184,7 +188,7 @@ async def auth_refresh(request: Request, response: Response):
             raise HTTPException(status_code=401, detail="Invalid token type")
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid refresh token")
-    user = await db.users.find_one({"user_id": payload["sub"]}, {"_id": 0})
+    user = await one("select * from samarpana.users where user_id = %s", (payload["sub"],))
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
     set_auth_cookies(response, user["user_id"], user["email"])
@@ -206,25 +210,23 @@ async def auth_google(input: GoogleIn, response: Response):
     data = r.json()
     email = data["email"].lower()
 
-    user = await db.users.find_one({"email": email}, {"_id": 0})
-    if user:
-        updates = {"picture": data.get("picture")}
-        if data.get("name"):
-            updates["name"] = data["name"]
-        await db.users.update_one({"user_id": user["user_id"]}, {"$set": updates})
-        user.update(updates)
-    else:
-        user = {
-            "user_id": f"user_{uuid.uuid4().hex[:12]}", "email": email,
-            "name": data.get("name") or email.split("@")[0], "role": "family",
-            "picture": data.get("picture"), "created_at": _now().isoformat(),
-        }
-        await db.users.insert_one(user)
-
-    await db.user_sessions.insert_one({
-        "user_id": user["user_id"], "session_token": data["session_token"],
-        "expires_at": _now() + timedelta(days=7), "created_at": _now().isoformat(),
-    })
+    async with connection() as conn:
+        user = await one("""
+            insert into samarpana.users as users (user_id, email, name, role, picture)
+            values (%s, %s, coalesce(%s, %s), 'family', %s)
+            on conflict (email) do update
+            set picture = excluded.picture, name = coalesce(%s, users.name)
+            returning *
+        """, (
+            f"user_{uuid.uuid4().hex[:12]}", email, data.get("name"), email.split("@")[0],
+            data.get("picture"), data.get("name"),
+        ), conn=conn)
+        await query("""
+            insert into samarpana.user_sessions (user_id, session_token, expires_at)
+            values (%s, %s, %s)
+            on conflict (session_token) do update set expires_at = excluded.expires_at
+            where user_sessions.user_id = excluded.user_id
+        """, (user["user_id"], data["session_token"], _now() + timedelta(days=7)), conn=conn)
     response.set_cookie(key="session_token", value=data["session_token"], httponly=True, secure=True, samesite="none", max_age=604800, path="/")
     return {"user": public_user(user)}
 
@@ -233,41 +235,47 @@ async def auth_google(input: GoogleIn, response: Response):
 
 @router.get("/favorites")
 async def get_favorites(user=Depends(get_current_user)):
-    doc = await db.favorites.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    doc = await one("select * from samarpana.favorites where user_id = %s", (user["user_id"],))
     ids = (doc or {}).get("vendor_ids", [])
-    vendors = await db.vendors.find({"id": {"$in": ids}}, {"_id": 0}).to_list(100)
+    vendors = await query("select * from samarpana.vendors where id = any(%s) limit 100", (ids,))
     return {"vendors": vendors}
 
 
 @router.post("/favorites/toggle")
 async def toggle_favorite(input: ToggleFavIn, user=Depends(get_current_user)):
-    if not await db.vendors.find_one({"id": input.vendor_id}, {"_id": 0}):
+    if not await one("select * from samarpana.vendors where id = %s", (input.vendor_id,)):
         raise HTTPException(status_code=404, detail="Vendor not found")
-    doc = await db.favorites.find_one({"user_id": user["user_id"]}, {"_id": 0})
-    ids = (doc or {}).get("vendor_ids", [])
-    favorited = input.vendor_id not in ids
-    new_ids = ([input.vendor_id] + ids) if favorited else [i for i in ids if i != input.vendor_id]
-    await db.favorites.update_one(
-        {"user_id": user["user_id"]},
-        {"$set": {"vendor_ids": new_ids, "updated_at": _now().isoformat()}},
-        upsert=True,
-    )
+    async with connection() as conn:
+        await query(
+            "insert into samarpana.favorites (user_id) values (%s) on conflict do nothing",
+            (user["user_id"],), conn=conn,
+        )
+        doc = await one(
+            "select vendor_ids from samarpana.favorites where user_id = %s for update",
+            (user["user_id"],), conn=conn,
+        )
+        ids = doc["vendor_ids"]
+        favorited = input.vendor_id not in ids
+        new_ids = [input.vendor_id, *ids] if favorited else [i for i in ids if i != input.vendor_id]
+        await query(
+            "update samarpana.favorites set vendor_ids = %s, updated_at = now() where user_id = %s",
+            (new_ids, user["user_id"]), conn=conn,
+        )
     return {"favorited": favorited}
 
 
 @router.get("/basket")
 async def get_basket(user=Depends(get_current_user)):
-    doc = await db.baskets.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    doc = await one("select * from samarpana.baskets where user_id = %s", (user["user_id"],))
     return {"items": (doc or {}).get("items", [])}
 
 
 @router.put("/basket")
 async def put_basket(input: BasketIn, user=Depends(get_current_user)):
-    await db.baskets.update_one(
-        {"user_id": user["user_id"]},
-        {"$set": {"items": input.items, "updated_at": _now().isoformat()}},
-        upsert=True,
-    )
+    await query("""
+        insert into samarpana.baskets (user_id, items) values (%s, %s)
+        on conflict (user_id) do update set items = excluded.items, updated_at = now()
+    """, (user["user_id"], Jsonb(input.items)))
     return {"ok": True, "items_count": len(input.items)}
 
 
@@ -276,32 +284,35 @@ async def put_basket(input: BasketIn, user=Depends(get_current_user)):
 @router.post("/enquiries")
 async def create_enquiry(input: EnquiryCreate, background: BackgroundTasks):
     doc = input.model_dump()
-    doc["id"] = f"ENQ-{int(_now().timestamp())}"
+    doc["id"] = f"ENQ-{uuid.uuid4().hex[:12]}"
     doc["status"] = "received"
     doc["created_at"] = _now().isoformat()
     for it in doc["items"]:
         it["id"] = f"it-{uuid.uuid4().hex[:8]}"
         it["status"] = "pending"
-    await db.enquiries.insert_one(doc)
+    async with connection() as conn:
+        await insert("enquiries", doc, conn=conn)
+        if doc.get("event_date"):
+            for vendor_id in sorted({item["vendor_id"] for item in doc["items"]}):
+                await query("""
+                    insert into samarpana.availability as availability (vendor_id, blocked_dates)
+                    values (%s, array[%s]::text[])
+                    on conflict (vendor_id) do update set
+                        blocked_dates = availability.blocked_dates || excluded.blocked_dates,
+                        updated_at = now()
+                    where not availability.blocked_dates @> excluded.blocked_dates
+                """, (vendor_id, doc["event_date"]), conn=conn)
     background.add_task(notify_new_enquiry, doc)
-    if doc.get("event_date"):
-        for it in doc["items"]:
-            await db.availability.update_one(
-                {"vendor_id": it["vendor_id"]},
-                {"$addToSet": {"blocked_dates": doc["event_date"]}, "$set": {"vendor_id": it["vendor_id"], "updated_at": _now().isoformat()}},
-                upsert=True,
-            )
     return {"id": doc["id"], "status": "received", "items_count": len(doc["items"])}
 
 
 @router.post("/vendor-leads")
 async def create_vendor_lead(input: VendorLeadCreate):
     doc = input.model_dump()
-    doc["id"] = f"LEAD-{int(_now().timestamp())}"
+    doc["id"] = f"LEAD-{uuid.uuid4().hex[:12]}"
     doc["status"] = "new"
     doc["created_at"] = _now().isoformat()
-    await db.vendor_leads.insert_one(doc)
-    doc.pop("_id", None)
+    await insert("vendor_leads", doc)
     return {"id": doc["id"], "status": "received"}
 
 
@@ -312,20 +323,27 @@ async def vendor_dashboard(user=Depends(get_current_user)):
     if user.get("role") != "vendor" or not user.get("vendor_id"):
         raise HTTPException(status_code=403, detail="Vendor access only")
     vid = user["vendor_id"]
-    vendor = await db.vendors.find_one({"id": vid}, {"_id": 0})
+    vendor = await one("select * from samarpana.vendors where id = %s", (vid,))
     if not vendor:
         raise HTTPException(status_code=404, detail="Vendor profile not found")
-    enq = await db.enquiries.find({"items.vendor_id": vid}, {"_id": 0}).sort("created_at", -1).limit(100).to_list(100)
+    enq = await query(
+        "select * from samarpana.enquiries where items @> %s order by created_at desc limit 100",
+        (Jsonb([{"vendor_id": vid}]),),
+    )
     rows = []
     for e in enq:
-        changed = False
-        for i in e.get("items", []):
-            if not i.get("id"):
-                i["id"] = f"it-{uuid.uuid4().hex[:8]}"
-                i.setdefault("status", "pending")
-                changed = True
-        if changed:
-            await db.enquiries.update_one({"id": e["id"]}, {"$set": {"items": e["items"]}})
+        if any(not item.get("id") for item in e["items"]):
+            async with connection() as conn:
+                current = await one(
+                    "select items from samarpana.enquiries where id = %s for update",
+                    (e["id"],), conn=conn,
+                )
+                e["items"] = current["items"]
+                for item in e["items"]:
+                    if not item.get("id"):
+                        item["id"] = f"it-{uuid.uuid4().hex[:8]}"
+                        item.setdefault("status", "pending")
+                await update("enquiries", "id", e["id"], {"items": e["items"]}, conn=conn)
         rows.append({
             "id": e.get("id"), "name": e.get("name"), "phone": e.get("phone"), "email": e.get("email"),
             "event_date": e.get("event_date"), "district": e.get("district"), "notes": e.get("notes"),
@@ -361,7 +379,7 @@ class VendorProfileIn(BaseModel):
 async def get_vendor_profile(user=Depends(get_current_user)):
     if user.get("role") != "vendor" or not user.get("vendor_id"):
         raise HTTPException(status_code=403, detail="Vendor access only")
-    vendor = await db.vendors.find_one({"id": user["vendor_id"]}, {"_id": 0})
+    vendor = await one("select * from samarpana.vendors where id = %s", (user["vendor_id"],))
     if not vendor:
         raise HTTPException(status_code=404, detail="Vendor profile not found")
     return vendor
@@ -374,8 +392,8 @@ async def update_vendor_profile(input: VendorProfileIn, user=Depends(get_current
     updates = {k: v for k, v in input.model_dump().items() if v is not None}
     if not updates:
         return {"ok": True}
-    await db.vendors.update_one({"id": user["vendor_id"]}, {"$set": updates})
-    vendor = await db.vendors.find_one({"id": user["vendor_id"]}, {"_id": 0})
+    await update("vendors", "id", user["vendor_id"], updates)
+    vendor = await one("select * from samarpana.vendors where id = %s", (user["vendor_id"],))
     return {"ok": True, "vendor": vendor}
 
 
@@ -387,7 +405,7 @@ class AvailabilityIn(BaseModel):
 async def get_own_availability(user=Depends(get_current_user)):
     if user.get("role") != "vendor" or not user.get("vendor_id"):
         raise HTTPException(status_code=403, detail="Vendor access only")
-    doc = await db.availability.find_one({"vendor_id": user["vendor_id"]}, {"_id": 0})
+    doc = await one("select * from samarpana.availability where vendor_id = %s", (user["vendor_id"],))
     return {"vendor_id": user["vendor_id"], "blocked_dates": (doc or {}).get("blocked_dates", [])}
 
 
@@ -396,17 +414,16 @@ async def put_availability(input: AvailabilityIn, user=Depends(get_current_user)
     if user.get("role") != "vendor" or not user.get("vendor_id"):
         raise HTTPException(status_code=403, detail="Vendor access only")
     dates = sorted({d.strip() for d in input.blocked_dates if d and d.strip()})
-    await db.availability.update_one(
-        {"vendor_id": user["vendor_id"]},
-        {"$set": {"vendor_id": user["vendor_id"], "blocked_dates": dates, "updated_at": _now().isoformat()}},
-        upsert=True,
-    )
+    await query("""
+        insert into samarpana.availability (vendor_id, blocked_dates) values (%s, %s)
+        on conflict (vendor_id) do update set blocked_dates = excluded.blocked_dates, updated_at = now()
+    """, (user["vendor_id"], dates))
     return {"ok": True, "blocked_dates": dates}
 
 
 @router.get("/vendors/{vendor_id}/availability")
 async def get_vendor_availability_public(vendor_id: str):
-    doc = await db.availability.find_one({"vendor_id": vendor_id}, {"_id": 0})
+    doc = await one("select * from samarpana.availability where vendor_id = %s", (vendor_id,))
     return {"vendor_id": vendor_id, "blocked_dates": (doc or {}).get("blocked_dates", [])}
 
 
@@ -414,12 +431,18 @@ async def get_vendor_availability_public(vendor_id: str):
 async def update_enquiry_item_status(input: StatusIn, user=Depends(get_current_user)):
     if user.get("role") != "vendor" or not user.get("vendor_id"):
         raise HTTPException(status_code=403, detail="Vendor access only")
-    res = await db.enquiries.update_one(
-        {"id": input.enquiry_id, "items.id": input.item_id, "items.vendor_id": user["vendor_id"]},
-        {"$set": {"items.$.status": input.status, "items.$.status_updated_at": _now().isoformat()}},
-    )
-    if res.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Enquiry item not found")
+    async with connection() as conn:
+        enquiry = await one(
+            "select items from samarpana.enquiries where id = %s for update",
+            (input.enquiry_id,), conn=conn,
+        )
+        for item in enquiry["items"] if enquiry else []:
+            if item.get("id") == input.item_id and item.get("vendor_id") == user["vendor_id"]:
+                item.update(status=input.status, status_updated_at=_now().isoformat())
+                await update("enquiries", "id", input.enquiry_id, {"items": enquiry["items"]}, conn=conn)
+                break
+        else:
+            raise HTTPException(status_code=404, detail="Enquiry item not found")
     return {"ok": True, "status": input.status}
 
 
@@ -433,19 +456,19 @@ async def require_admin(user=Depends(get_current_user)):
 
 @router.get("/concierge/leads")
 async def concierge_leads(admin=Depends(require_admin)):
-    docs = await db.vendor_leads.find({}, {"_id": 0}).sort("created_at", -1).limit(100).to_list(100)
+    docs = await query("select * from samarpana.vendor_leads order by created_at desc limit 100")
     return {"leads": docs}
 
 
 @router.get("/concierge/enquiries")
 async def concierge_enquiries(admin=Depends(require_admin)):
-    docs = await db.enquiries.find({}, {"_id": 0}).sort("created_at", -1).limit(50).to_list(50)
+    docs = await query("select * from samarpana.enquiries order by created_at desc limit 50")
     return {"enquiries": docs}
 
 
 @router.post("/concierge/leads/{lead_id}/approve")
 async def approve_lead(lead_id: str, admin=Depends(require_admin)):
-    lead = await db.vendor_leads.find_one({"id": lead_id}, {"_id": 0})
+    lead = await one("select * from samarpana.vendor_leads where id = %s", (lead_id,))
     if not lead:
         raise HTTPException(status_code=404, detail="Lead not found")
     if lead.get("status") == "approved":
@@ -454,7 +477,7 @@ async def approve_lead(lead_id: str, admin=Depends(require_admin)):
     slug = re.sub(r"[^a-z0-9]+", "-", lead["business_name"].lower()).strip("-")
     vid = f"{slug}-{uuid.uuid4().hex[:4]}"
     first_cat = (lead.get("categories") or ["venue"])[0]
-    cat = await db.categories.find_one({"id": first_cat}, {"_id": 0})
+    cat = await one("select * from samarpana.categories where id = %s", (first_cat,))
     vendor = {
         "id": vid, "name": lead["business_name"],
         "tagline": lead.get("message") or "New on Samarpana - full profile coming soon",
@@ -473,12 +496,17 @@ async def approve_lead(lead_id: str, admin=Depends(require_admin)):
         "created_at": _now().isoformat(),
     }
     try:
-        await db.vendors.insert_one(vendor)
-        await db.users.insert_one(user)
-    except Exception:
-        raise HTTPException(status_code=400, detail="Could not create the vendor account (email may already be registered)")
-    await db.vendor_leads.update_one(
-        {"id": lead_id},
-        {"$set": {"status": "approved", "vendor_id": vid, "approved_at": _now().isoformat()}},
-    )
+        async with connection() as conn:
+            locked = await one(
+                "select status from samarpana.vendor_leads where id = %s for update",
+                (lead_id,), conn=conn,
+            )
+            if locked["status"] == "approved":
+                raise HTTPException(status_code=400, detail="This lead is already approved")
+            await insert("vendors", vendor, conn=conn)
+            await insert("users", user, conn=conn)
+            await update("vendor_leads", "id", lead_id,
+                         {"status": "approved", "vendor_id": vid, "approved_at": _now()}, conn=conn)
+    except UniqueViolation as exc:
+        raise HTTPException(status_code=400, detail="Could not create the vendor account (email may already be registered)") from exc
     return {"vendor_id": vid, "email": email, "temp_password": temp_password, "login_url": f"{os.environ.get('FRONTEND_URL', APP_URL)}/login"}
