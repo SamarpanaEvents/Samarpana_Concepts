@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { useAuth } from "./AuthContext";
 
@@ -6,11 +6,12 @@ const FavoritesContext = createContext(null);
 
 export const FavoritesProvider = ({ children }) => {
   const { user } = useAuth();
+  const userId = user?.user_id;
   const [ids, setIds] = useState([]);
   const [vendors, setVendors] = useState([]);
 
-  const load = () => {
-    if (!user) {
+  const load = useCallback(() => {
+    if (!userId) {
       setIds([]);
       setVendors([]);
       return;
@@ -19,11 +20,11 @@ export const FavoritesProvider = ({ children }) => {
       setVendors(r.data.vendors || []);
       setIds((r.data.vendors || []).map((v) => v.id));
     }).catch(() => {});
-  };
+  }, [userId]);
 
   useEffect(() => {
     load();
-  }, [user?.user_id]);
+  }, [load]);
 
   const toggle = async (vendorId) => {
     const r = await api.post("/favorites/toggle", { vendor_id: vendorId });

@@ -9,7 +9,7 @@ const ImgCard = ({ cat, span, h }) => (
   <Link to={`/services/${cat.id}`} data-testid={`category-item-${cat.id}`}
     className={`group relative block overflow-hidden rounded-3xl ${span} ${h}`}>
     <img src={cat.image} alt={cat.title} loading="lazy"
-      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.06]" />
+      className="absolute inset-0 h-full w-full object-cover transition-transform [transition-duration:1.4s] ease-out group-hover:scale-[1.06]" />
     <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent transition-opacity duration-500 group-hover:from-ink/90" />
     <span className="absolute left-5 top-5 rounded-full bg-ivory/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-pine backdrop-blur">{cat.tag}</span>
     <div className="absolute bottom-0 left-0 right-0 p-6">

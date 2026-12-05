@@ -45,7 +45,7 @@ export default function OffersAndTools() {
               <Reveal key={o.title} delay={i * 0.1}>
                 <Link to={o.to} data-testid={`offer-card-${i}`}
                   className="group relative block clip-frame overflow-hidden h-[340px]">
-                  <img src={o.img} alt={o.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-[1.07]" />
+                  <img src={o.img} alt={o.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform [transition-duration:1.4s] group-hover:scale-[1.07]" />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent" />
                   <span className="absolute inset-3 border border-gold/50 transition-all duration-500 group-hover:inset-4" />
                   <div className="absolute bottom-0 left-0 right-0 p-7">

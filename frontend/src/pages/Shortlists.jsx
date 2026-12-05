@@ -11,6 +11,9 @@ export default function Shortlists() {
 
   useEffect(() => {
     refresh();
+  }, [refresh]);
+
+  useEffect(() => {
     api.get("/categories").then((r) => setCats(Object.fromEntries(r.data.map((c) => [c.id, c.title])))).catch(() => {});
   }, []);
 

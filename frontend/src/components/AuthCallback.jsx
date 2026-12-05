@@ -22,7 +22,7 @@ export default function AuthCallback() {
       window.history.replaceState({}, document.title, window.location.pathname);
       navigate(roleHome(data.user), { replace: true });
     }).catch(() => navigate("/login", { replace: true }));
-  }, []);
+  }, [navigate, setUser]);
 
   return (
     <div className="grid min-h-[60vh] place-items-center text-sage">

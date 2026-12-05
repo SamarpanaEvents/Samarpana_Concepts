@@ -6,6 +6,7 @@ const CartContext = createContext(null);
 
 export const CartProvider = ({ children }) => {
   const { user } = useAuth();
+  const userId = user?.user_id;
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const adopting = useRef(false);
@@ -20,7 +21,7 @@ export const CartProvider = ({ children }) => {
 
   useEffect(() => {
     let live = true;
-    if (user) {
+    if (userId) {
       api.get("/basket").then((r) => {
         if (!live) return;
         const remote = r.data.items || [];
@@ -34,7 +35,7 @@ export const CartProvider = ({ children }) => {
       }).catch(() => {});
     }
     return () => { live = false; };
-  }, [user?.user_id]);
+  }, [userId]);
 
   useEffect(() => {
     localStorage.setItem("samarpana_cart", JSON.stringify(items));
@@ -42,8 +43,8 @@ export const CartProvider = ({ children }) => {
       adopting.current = false;
       return;
     }
-    if (user) api.put("/basket", { items }).catch(() => {});
-  }, [items, user?.user_id]);
+    if (userId) api.put("/basket", { items }).catch(() => {});
+  }, [items, userId]);
 
   const addItem = (item) => {
     setItems((prev) => {

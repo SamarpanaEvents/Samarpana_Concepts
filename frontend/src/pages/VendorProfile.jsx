@@ -97,7 +97,7 @@ export default function VendorProfile() {
               {(vendor.gallery || []).map((g, i) => (
                 <Reveal key={g} delay={i * 0.07} y={20}>
                   <div className={`overflow-hidden rounded-2xl ${i === 0 ? "col-span-2 row-span-2 h-full min-h-[260px]" : "h-[125px]"}`}>
-                    <img src={g} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.2s] hover:scale-105" />
+                    <img src={g} alt="" loading="lazy" className="h-full w-full object-cover transition-transform [transition-duration:1.2s] hover:scale-105" />
                   </div>
                 </Reveal>
               ))}
