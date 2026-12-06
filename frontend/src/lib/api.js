@@ -1,6 +1,10 @@
 import axios from "axios";
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+// Production requests stay on the frontend origin so Safari can store session cookies.
+const backendUrl = process.env.NODE_ENV === "production"
+  ? ""
+  : (process.env.REACT_APP_BACKEND_URL || "").replace(/\/+$/, "");
+const API = `${backendUrl}/api`;
 
 export const api = axios.create({ baseURL: API, withCredentials: true });
 
