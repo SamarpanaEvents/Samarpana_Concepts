@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 
 from db import connection, insert, one, query, update
 from locations import CITY_PINCODES
-from notifications import EMAIL_KEY, notify_new_enquiry, send_email
+from notifications import notify_new_enquiry, password_reset_email_configured, send_password_reset_email
 from security import get_current_user, hash_password, public_user, set_auth_cookies, verify_password
 
 router = APIRouter(prefix="/api")
@@ -194,7 +194,7 @@ async def _send_password_reset(email: str, frontend_url: str):
     """, (digest, email))
     if reset:
         link = f"{frontend_url}/login#reset={token}"
-        sent = await send_email(
+        sent = await send_password_reset_email(
             to=email,
             subject="Reset your Samarpana Concepts password",
             html=(
@@ -213,7 +213,7 @@ async def forgot_password(input: ForgotPasswordIn, request: Request, background:
     origin = urlparse(frontend_url)
     if (origin.scheme != "https" or not origin.hostname or origin.username is not None
             or origin.path or origin.query or origin.fragment
-            or EMAIL_KEY.strip().lower() in {"", "local-dev"}):
+            or not password_reset_email_configured()):
         raise HTTPException(status_code=503, detail="Password reset email is currently unavailable.")
     identifier = f"password-reset:{request.client.host if request.client else 'unknown'}"
     await _check_lock(identifier)

@@ -23,6 +23,8 @@ EMAIL_KEY = os.environ["EMERGENT_EMAIL_KEY"]
 EMAIL_FROM_NAME = os.environ["EMAIL_FROM_NAME"]
 EMAIL_REPLY_TO = os.environ.get("EMAIL_REPLY_TO")
 APP_URL = os.environ.get("APP_URL", "").rstrip("/")
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
+BREVO_SENDER_EMAIL = os.environ.get("BREVO_SENDER_EMAIL", "").strip()
 
 _SHORTENERS = ("bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly", "goo.gl", "rebrand.ly")
 _CRED_ASK = ("reply with your password", "reply with the code", "send your password", "cvv",
@@ -123,6 +125,37 @@ async def send_email(*, to: str, subject: str, html: str, reply_to: str | None =
         return None
     except Exception as e:
         logger.error("Email send error: %s", type(e).__name__)
+        return None
+
+
+def password_reset_email_configured() -> bool:
+    return bool(
+        (BREVO_API_KEY and BREVO_SENDER_EMAIL)
+        or EMAIL_KEY.strip().lower() not in {"", "local-dev"}
+    )
+
+
+async def send_password_reset_email(*, to: str, subject: str, html: str) -> str | None:
+    if not (BREVO_API_KEY and BREVO_SENDER_EMAIL):
+        return await send_email(to=to, subject=subject, html=html)
+
+    _assert_safe_email(subject, html)
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            response = await client.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={"api-key": BREVO_API_KEY},
+                json={
+                    "sender": {"email": BREVO_SENDER_EMAIL, "name": EMAIL_FROM_NAME},
+                    "to": [{"email": to}],
+                    "subject": subject,
+                    "htmlContent": html,
+                },
+            )
+        response.raise_for_status()
+        return response.json().get("messageId")
+    except (httpx.HTTPError, ValueError) as error:
+        logger.warning("Brevo password reset email failed: %s", type(error).__name__)
         return None
 
 
