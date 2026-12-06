@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { formatApiError } from "../lib/api";
 import { useAuth, roleHome } from "../context/AuthContext";
 import GoogleSignIn from "../components/GoogleSignIn";
+import PasswordRecovery from "../components/PasswordRecovery";
 import { Eyebrow } from "../components/Reveal";
 
 export default function Login() {
@@ -14,7 +15,9 @@ export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [search] = useSearchParams();
+  const { hash } = useLocation();
   const googleError = search.get("google_error");
+  const resetToken = new URLSearchParams(hash.slice(1)).get("reset");
 
   const submit = async (e) => {
     e.preventDefault();
@@ -30,6 +33,10 @@ export default function Login() {
     }
   };
 
+  if (resetToken || search.get("forgot") === "1") {
+    return <PasswordRecovery key={resetToken || "forgot"} initialEmail={email} token={resetToken} />;
+  }
+
   return (
     <main className="pt-14 pb-24">
       <div className="mx-auto max-w-md px-5">
@@ -44,6 +51,10 @@ export default function Login() {
             className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
           <input type="password" required placeholder="Password" data-testid="login-password" value={password} onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
+          <div className="text-right">
+            <Link to="/login?forgot=1" data-testid="login-forgot-password-link"
+              className="text-sm font-semibold text-golddeep hover:underline">Forgot password?</Link>
+          </div>
           <button type="submit" disabled={busy} data-testid="login-submit"
             className="flex w-full items-center justify-center gap-2 rounded-full bg-pine px-6 py-4 text-sm font-bold uppercase tracking-widest text-ivory hover:bg-ink transition-colors disabled:opacity-60">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign in"}

@@ -1,18 +1,22 @@
+import hashlib
 import os
 import re
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
+from html import escape
 from typing import List, Literal, Optional
+from urllib.parse import urlparse
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from starlette.concurrency import run_in_threadpool
 
 from db import connection, insert, one, query, update
 from locations import CITY_PINCODES
-from notifications import notify_new_enquiry
+from notifications import EMAIL_KEY, notify_new_enquiry, send_email
 from security import get_current_user, hash_password, public_user, set_auth_cookies, verify_password
 
 router = APIRouter(prefix="/api")
@@ -81,6 +85,22 @@ class RegisterIn(BaseModel):
 class LoginIn(BaseModel):
     email: EmailStr
     password: str
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordIn(BaseModel):
+    token: str = Field(pattern=r"^[A-Za-z0-9_-]{43}$")
+    password: str = Field(min_length=8, max_length=72)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, password):
+        if len(password.encode("utf-8")) > 72:
+            raise ValueError("Use a password of at most 72 UTF-8 bytes")
+        return password
 
 
 class ToggleFavIn(BaseModel):
@@ -152,8 +172,78 @@ async def auth_login(input: LoginIn, request: Request, response: Response):
         await _register_fail(identifier)
         raise HTTPException(status_code=401, detail="Incorrect email or password")
     await query("delete from samarpana.login_attempts where identifier = %s", (identifier,))
-    set_auth_cookies(response, user["user_id"], email)
+    set_auth_cookies(response, user["user_id"], email, user.get("session_version", 0))
     return {"user": public_user(user)}
+
+
+async def _send_password_reset(email: str, frontend_url: str):
+    token = secrets.token_urlsafe(32)
+    digest = hashlib.sha256(token.encode("ascii")).hexdigest()
+    reset = await one("""
+        insert into samarpana.password_resets as reset
+            (user_id, token_digest, requested_at, expires_at)
+        select user_id, %s, now(), now() + interval '30 minutes'
+        from samarpana.users
+        where email = %s and password_hash is not null
+        on conflict (user_id) do update
+        set token_digest = excluded.token_digest,
+            requested_at = excluded.requested_at,
+            expires_at = excluded.expires_at
+        where reset.requested_at <= now() - interval '2 minutes'
+        returning user_id
+    """, (digest, email))
+    if reset:
+        link = f"{frontend_url}/login#reset={token}"
+        sent = await send_email(
+            to=email,
+            subject="Reset your Samarpana Concepts password",
+            html=(
+                '<p>Use the link below to choose a new password for Samarpana Concepts.</p>'
+                f'<p><a href="{escape(link, quote=True)}">Reset password</a></p>'
+                '<p>This link expires in 30 minutes. If you did not request it, you can ignore this email.</p>'
+            ),
+        )
+        if not sent:
+            await query("delete from samarpana.password_resets where token_digest = %s", (digest,))
+
+
+@router.post("/auth/forgot-password", status_code=202)
+async def forgot_password(input: ForgotPasswordIn, request: Request, background: BackgroundTasks):
+    frontend_url = os.environ.get("FRONTEND_URL", "").rstrip("/")
+    origin = urlparse(frontend_url)
+    if (origin.scheme != "https" or not origin.hostname or origin.username is not None
+            or origin.path or origin.query or origin.fragment
+            or EMAIL_KEY.strip().lower() in {"", "local-dev"}):
+        raise HTTPException(status_code=503, detail="Password reset email is currently unavailable.")
+    identifier = f"password-reset:{request.client.host if request.client else 'unknown'}"
+    await _check_lock(identifier)
+    await _register_fail(identifier)
+    background.add_task(_send_password_reset, input.email.lower(), frontend_url)
+    return {"message": "If an account with a password matches this email, we'll send a reset link."}
+
+
+@router.post("/auth/reset-password")
+async def reset_password(input: ResetPasswordIn, response: Response):
+    digest = hashlib.sha256(input.token.encode("ascii")).hexdigest()
+    async with connection() as conn:
+        reset = await one("""
+            delete from samarpana.password_resets
+            where token_digest = %s and expires_at > now()
+            returning user_id
+        """, (digest,), conn=conn)
+        if not reset:
+            raise HTTPException(status_code=400, detail="This reset link is invalid or expired. Request a new link.")
+        user_id = reset["user_id"]
+        password_hash = await run_in_threadpool(hash_password, input.password)
+        await query("""
+            update samarpana.users
+            set password_hash = %s, session_version = session_version + 1
+            where user_id = %s
+        """, (password_hash, user_id), conn=conn)
+        await query("delete from samarpana.user_sessions where user_id = %s", (user_id,), conn=conn)
+    for name in ("access_token", "refresh_token", "session_token"):
+        response.delete_cookie(name, path="/", secure=True, httponly=True, samesite="none")
+    return {"ok": True}
 
 
 @router.post("/auth/logout")
@@ -185,9 +275,9 @@ async def auth_refresh(request: Request, response: Response):
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid refresh token")
     user = await one("select * from samarpana.users where user_id = %s", (payload["sub"],))
-    if not user:
-        raise HTTPException(status_code=401, detail="User not found")
-    set_auth_cookies(response, user["user_id"], user["email"])
+    if not user or payload.get("ver", 0) != user.get("session_version", 0):
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+    set_auth_cookies(response, user["user_id"], user["email"], user.get("session_version", 0))
     return {"ok": True}
 
 

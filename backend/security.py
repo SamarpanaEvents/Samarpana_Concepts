@@ -21,23 +21,23 @@ def verify_password(plain: str, hashed: str) -> bool:
         return False
 
 
-def create_access_token(user_id: str, email: str) -> str:
-    payload = {"sub": user_id, "email": email, "exp": datetime.now(timezone.utc) + timedelta(minutes=15), "type": "access"}
+def create_access_token(user_id: str, email: str, session_version: int = 0) -> str:
+    payload = {"sub": user_id, "email": email, "exp": datetime.now(timezone.utc) + timedelta(minutes=15), "type": "access", "ver": session_version}
     return jwt.encode(payload, os.environ["JWT_SECRET"], algorithm=JWT_ALGORITHM)
 
 
-def create_refresh_token(user_id: str) -> str:
-    payload = {"sub": user_id, "exp": datetime.now(timezone.utc) + timedelta(days=7), "type": "refresh"}
+def create_refresh_token(user_id: str, session_version: int = 0) -> str:
+    payload = {"sub": user_id, "exp": datetime.now(timezone.utc) + timedelta(days=7), "type": "refresh", "ver": session_version}
     return jwt.encode(payload, os.environ["JWT_SECRET"], algorithm=JWT_ALGORITHM)
 
 
-def set_auth_cookies(response, user_id: str, email: str) -> None:
-    response.set_cookie(key="access_token", value=create_access_token(user_id, email), httponly=True, secure=True, samesite="none", max_age=900, path="/")
-    response.set_cookie(key="refresh_token", value=create_refresh_token(user_id), httponly=True, secure=True, samesite="none", max_age=604800, path="/")
+def set_auth_cookies(response, user_id: str, email: str, session_version: int = 0) -> None:
+    response.set_cookie(key="access_token", value=create_access_token(user_id, email, session_version), httponly=True, secure=True, samesite="none", max_age=900, path="/")
+    response.set_cookie(key="refresh_token", value=create_refresh_token(user_id, session_version), httponly=True, secure=True, samesite="none", max_age=604800, path="/")
 
 
 def public_user(user: dict) -> dict:
-    return {k: v for k, v in user.items() if k not in {"password_hash", "google_subject"}}
+    return {k: v for k, v in user.items() if k not in {"password_hash", "google_subject", "session_version"}}
 
 
 def _bearer(request: Request) -> str:
@@ -52,8 +52,9 @@ async def get_current_user(request: Request) -> dict:
             payload = jwt.decode(token, os.environ["JWT_SECRET"], algorithms=[JWT_ALGORITHM])
             if payload.get("type") == "access":
                 user = await one("select * from samarpana.users where user_id = %s", (payload["sub"],))
-                if user:
-                    return public_user(user)
+                if not user or payload.get("ver", 0) != user.get("session_version", 0):
+                    raise HTTPException(status_code=401, detail="Invalid session")
+                return public_user(user)
         except jwt.ExpiredSignatureError:
             raise HTTPException(status_code=401, detail="Token expired")
         except jwt.InvalidTokenError:

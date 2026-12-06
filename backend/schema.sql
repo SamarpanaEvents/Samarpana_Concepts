@@ -45,7 +45,15 @@ create table if not exists samarpana.users (
     vendor_id text references samarpana.vendors (id),
     picture text,
     password_hash text,
+    session_version integer not null default 0,
     created_at timestamptz not null default now()
+);
+
+create table if not exists samarpana.password_resets (
+    user_id text primary key references samarpana.users (user_id) on delete cascade,
+    token_digest text not null unique,
+    requested_at timestamptz not null,
+    expires_at timestamptz not null
 );
 
 create table if not exists samarpana.user_sessions (

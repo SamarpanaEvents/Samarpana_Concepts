@@ -148,5 +148,5 @@ async def google_callback(request: Request, code: str = "", state: str = "", err
         return redirect("/login?google_error=existing")
     destination = {"admin": "/concierge", "vendor": "/vendor-dashboard"}.get(user["role"], "/")
     response = redirect(destination)
-    set_auth_cookies(response, user["user_id"], user["email"])
+    set_auth_cookies(response, user["user_id"], user["email"], user.get("session_version", 0))
     return response

@@ -117,12 +117,12 @@ async def send_email(*, to: str, subject: str, html: str, reply_to: str | None =
         except ValueError:
             code = ""
         if code in ("insufficient_credits", "integration_disabled", "daily_limit_reached"):
-            logger.warning(f"Email paused: {code} ({e.response.status_code}): {e.response.json().get('message', '')}")
+            logger.warning("Email paused: %s (%s)", code, e.response.status_code)
             return None
-        logger.error(f"Email send failed: {e.response.status_code} {e.response.text}")
+        logger.error("Email send failed: %s", e.response.status_code)
         return None
     except Exception as e:
-        logger.error(f"Email send error: {str(e)}")
+        logger.error("Email send error: %s", type(e).__name__)
         return None
 
 
