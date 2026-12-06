@@ -1,11 +1,10 @@
+import { CITIES } from "../../lib/locations";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { MapPin, Search } from "lucide-react";
 import { MaskedLines } from "../Reveal";
 import { useState } from "react";
-
-const CITY_CHIPS = ["Kochi", "Thrissur", "Thiruvananthapuram", "Kozhikode", "Kollam", "Alappuzha", "Kottayam", "Palakkad", "Kannur"];
 
 export default function Hero() {
   const ref = useRef(null);
@@ -24,7 +23,7 @@ export default function Hero() {
   return (
     <section ref={ref} className="relative flex min-h-[100svh] items-center overflow-hidden bg-ink">
       <motion.div style={{ y: bgY }} className="absolute inset-0">
-        <img src="https://images.unsplash.com/photo-1727430256509-0f897d6f4765?w=1900&q=80&auto=format&fit=crop" alt="Kerala wedding celebration"
+        <img src="https://images.unsplash.com/photo-1727430256509-0f897d6f4765?w=1900&q=80&auto=format&fit=crop" alt="Karnataka wedding celebration"
           className="h-full w-full animate-kenburns object-cover" />
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/35 to-ink/90" />
@@ -33,7 +32,7 @@ export default function Hero() {
       <motion.div style={{ opacity: contentOpacity }} className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-28 sm:px-8">
         <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.8 }}
           className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.3em] text-gold">
-          Kerala's celebration concierge
+          Karnataka's celebration concierge
         </motion.p>
 
         <h1 className="mt-5 font-serif font-medium leading-[1.05] tracking-tight text-ivory text-4xl sm:text-6xl lg:text-6xl max-w-3xl">
@@ -41,7 +40,7 @@ export default function Hero() {
             lines={[
               <>Find perfect vendors</>,
               <>for your <em className="italic text-gold">dream event</em>,</>,
-              <>the Kerala way.</>,
+              <>the Karnataka way.</>,
             ]}
           />
         </h1>
@@ -89,8 +88,8 @@ export default function Hero() {
 
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3, duration: 0.8 }} className="mt-5 flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-widest text-ivory/50 mr-1">Popular</span>
-          {CITY_CHIPS.map((c) => (
-            <a key={c} href={`/services/all?q=${encodeURIComponent(c)}`} data-testid={`hero-city-chip-${c.toLowerCase().replace(/\s+/g, "-")}`}
+          {CITIES.map((c) => (
+            <a key={c} href={`/services/all?district=${encodeURIComponent(c)}`} data-testid={`hero-city-chip-${c.toLowerCase().replace(/\s+/g, "-")}`}
               className="rounded-full border border-ivory/25 px-3.5 py-1.5 text-xs font-medium text-ivory/85 hover:border-gold hover:text-gold transition-colors duration-300">
               {c}
             </a>

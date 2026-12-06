@@ -42,7 +42,7 @@ export default function Spotlight({ cats }) {
             Are you an event professional? <em className="italic text-gold">List your craft</em>
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ivory/65">
-            Reach thousands of families planning celebrations across Kerala. Listing is free —
+            Reach thousands of families planning celebrations across Karnataka. Listing is free —
             our concierge brings you qualified enquiries, not cold calls.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">

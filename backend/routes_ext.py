@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from db import connection, insert, one, query, update
+from locations import CITY_PINCODES
 from notifications import notify_new_enquiry
 from security import get_current_user, hash_password, public_user, set_auth_cookies, verify_password
 
@@ -437,11 +438,12 @@ async def approve_lead(lead_id: str, admin=Depends(require_admin)):
     vid = f"{slug}-{uuid.uuid4().hex[:4]}"
     first_cat = (lead.get("categories") or ["venue"])[0]
     cat = await one("select * from samarpana.categories where id = %s", (first_cat,))
+    area = lead.get("district") or "Banashankari"
     vendor = {
         "id": vid, "name": lead["business_name"],
         "tagline": lead.get("message") or "New on Samarpana - full profile coming soon",
-        "categories": lead.get("categories") or [], "district": lead.get("district") or "Kochi",
-        "pincode": "682001", "rating": 0, "reviews_count": 0, "years": 0, "response_time": "-",
+        "categories": lead.get("categories") or [], "district": area,
+        "pincode": CITY_PINCODES.get(area, ""), "rating": 0, "reviews_count": 0, "years": 0, "response_time": "-",
         "featured": False, "verified": False,
         "image": (cat or {}).get("image") or "https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?w=1200&q=80&auto=format&fit=crop",
         "gallery": [], "about": lead.get("message") or f"{lead['business_name']} joined Samarpana through concierge approval.",

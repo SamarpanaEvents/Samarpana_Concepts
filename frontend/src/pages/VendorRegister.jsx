@@ -1,14 +1,13 @@
+import { CITIES } from "../lib/locations";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { api } from "../lib/api";
 import { Reveal, Eyebrow } from "../components/Reveal";
 
-const DISTRICTS = ["Kochi / Ernakulam", "Thiruvananthapuram", "Thrissur", "Kozhikode", "Kottayam", "Kollam", "Palakkad", "Alappuzha", "Kannur", "Malappuram"];
-
 export default function VendorRegister() {
   const [cats, setCats] = useState([]);
-  const [form, setForm] = useState({ business_name: "", owner_name: "", phone: "", email: "", district: DISTRICTS[0], message: "" });
+  const [form, setForm] = useState({ business_name: "", owner_name: "", phone: "", email: "", district: CITIES[0], message: "" });
   const [picked, setPicked] = useState([]);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null);
@@ -44,7 +43,7 @@ export default function VendorRegister() {
             List your business <em className="italic text-golddeep">free</em>
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-sm sm:text-base leading-relaxed text-sage">
-            Reach thousands of families planning weddings and celebrations across Kerala.
+            Reach thousands of families planning weddings and celebrations across Karnataka.
             Our concierge sends you qualified enquiries — no listing fee, no hidden commission.
           </p>
         </Reveal>
@@ -75,7 +74,7 @@ export default function VendorRegister() {
               </div>
               <select value={form.district} onChange={set("district")} data-testid="vendor-lead-district"
                 className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold">
-                {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
+                {CITIES.map((d) => <option key={d}>{d}</option>)}
               </select>
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-sage">Your categories</p>

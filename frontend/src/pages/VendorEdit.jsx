@@ -1,10 +1,9 @@
+import { CITIES } from "../lib/locations";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CalendarDays, Loader2, Save, X } from "lucide-react";
 import { api, formatApiError, inr } from "../lib/api";
 import { Eyebrow } from "../components/Reveal";
-
-const DISTRICTS = ["Kochi", "Thiruvananthapuram", "Thrissur", "Kozhikode", "Kottayam", "Kollam", "Palakkad", "Alappuzha", "Kannur", "Malappuram"];
 
 export default function VendorEdit() {
   const [cats, setCats] = useState([]);
@@ -62,7 +61,7 @@ export default function VendorEdit() {
             <textarea rows={3} placeholder="About your work" data-testid="edit-about" value={form.about || ""} onChange={set("about")} className={field} />
             <div className="grid gap-4 sm:grid-cols-2">
               <select data-testid="edit-district" value={form.district || ""} onChange={set("district")} className={field}>
-                {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
+                {CITIES.map((d) => <option key={d}>{d}</option>)}
               </select>
               <input placeholder="Pincode" data-testid="edit-pincode" value={form.pincode || ""} onChange={set("pincode")} className={field} />
             </div>

@@ -1,17 +1,17 @@
 {
-  "project_name": "Samarpana Concepts - Kerala Event & Wedding Marketplace",
+  "project_name": "Samarpana Concepts - Karnataka Event & Wedding Marketplace",
   "app_type": "marketplace hybrid fullstack (React + FastAPI + MongoDB)",
   "art_direction": {
-    "concept": "Kerala Festival Opulence & Modern Editorial Luxury",
+    "concept": "Karnataka Festival Opulence & Modern Editorial Luxury",
     "cultural_anchors": [
       "Deep Nilavukal & Temple Greens (#08281E / #0D3B2E)",
-      "Traditional Kerala Kasavu Warm Ivory / Bone Silk (#FAF6EE / #F4EEDB)",
+      "Traditional Karnataka Kasavu Warm Ivory / Bone Silk (#FAF6EE / #F4EEDB)",
       "Anjanam Antique Gold & Brass (#D4AF37 / #C59B27 / #E5C365)",
       "Theyyam Vermilion & Saffron Accent (#C92A2A / #D9480F / #B02A37)"
     ],
-    "mood": "Reverent yet ultra-contemporary wedding & celebration concierge. A fusion of Kerala classical temple aesthetics (Pookkalam symmetry, brass Nilavilakku warmth, Kasavu gold borders) and Awwwards-grade kinetic typography with crisp Bento architectural layouts.",
+    "mood": "Reverent yet ultra-contemporary wedding & celebration concierge. A fusion of Karnataka classical temple aesthetics (Pookkalam symmetry, brass Nilavilakku warmth, Kasavu gold borders) and Awwwards-grade kinetic typography with crisp Bento architectural layouts.",
     "signature_moments": [
-      "Kinetic Hero: Line-by-line staggered mask reveal for typography + floating live Kerala stats pill",
+      "Kinetic Hero: Line-by-line staggered mask reveal for typography + floating live Karnataka stats pill",
       "Slow Editorial Ribbon (Marquee): Low-contrast warm ivory banner with antique gold glyphs drifting at 35s loop",
       "Interactive Muhurtham Calendar & Smart Budget Estimator interactive card modals",
       "Category Bento with asymmetrical Tetris weighting (Hero span for Photography & Venue, Square for Caterers & Makeup)",
@@ -35,9 +35,9 @@
   },
   "colors": {
     "palette": {
-      "kerala_green_deep": "#08281E",
-      "kerala_green_primary": "#0D3B2E",
-      "kerala_green_light": "#1B5242",
+      "karnataka_green_deep": "#08281E",
+      "karnataka_green_primary": "#0D3B2E",
+      "karnataka_green_light": "#1B5242",
       "kasavu_ivory": "#FAF6EE",
       "kasavu_sand": "#F2EAD8",
       "antique_gold": "#C59B27",
@@ -65,11 +65,11 @@
   },
   "brand_identity": {
     "brand_name": "Samarpana Concepts",
-    "tagline": "Curated Celebrations & Kerala Event Concierge",
+    "tagline": "Curated Celebrations & Karnataka Event Concierge",
     "tagline_malayalam_sub": "കേരളത്തിന്റെ പാരമ്പര്യവും പ്രൗഢിയും ഇഴചേർത്ത മംഗളവേദികൾ",
     "stats": [
-      { "label": "Verified Kerala Vendors", "value": "240+", "subtext": "Curated through 3-tier vetting" },
-      { "label": "Pincodes Covered", "value": "5,000+", "subtext": "Across all 14 Kerala districts" },
+      { "label": "Verified Karnataka Vendors", "value": "240+", "subtext": "Curated through 3-tier vetting" },
+      { "label": "Areas Covered", "value": "9", "subtext": "Across Bengaluru and nearby towns" },
       { "label": "Specialized Categories", "value": "16", "subtext": "From Mandapam to Sadya feast" },
       { "label": "Celebrations Orchestrated", "value": "12,800+", "subtext": "4.92 / 5 satisfaction rating" }
     ],
@@ -81,13 +81,13 @@
   "image_urls": {
     "hero_banner": {
       "url": "https://images.unsplash.com/photo-1727430256509-0f897d6f4765?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwxfHxrZXJhbGElMjB3ZWRkaW5nfGVufDB8fHx8MTc5NjQ2NTYxOHww&ixlib=rb-4.1.0&q=85",
-      "description": "Kerala bride & groom adorned in traditional attire standing under an opulent canopy of jasmine and marigolds",
+      "description": "Karnataka bride & groom adorned in traditional attire standing under an opulent canopy of jasmine and marigolds",
       "placement": "Hero kinetic showcase section with gold rim framing and soft dark-green gradient vignette"
     },
     "spotlight_photography": {
       "url": "https://images.unsplash.com/photo-1715285977649-4a83c0820399?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHw0fHxrZXJhbGElMjB3ZWRkaW5nfGVufDB8fHx8MTc5NjQ2NTYxOHww&ixlib=rb-4.1.0&q=85",
       "description": "Intimate wedding couple candid moment amidst lotus pond in traditional mundu and saree",
-      "placement": "Vendor Spotlight Hero Feature (Aranya Wedding Stories, Kochi)"
+      "placement": "Vendor Spotlight Hero Feature (Aranya Wedding Stories, Jayanagar)"
     },
     "venue_and_mandapam": {
       "url": "https://images.unsplash.com/photo-1587271407850-8d438ca9fdf2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwxfHx0cmFkaXRpb25hbCUyMGluZGlhbiUyMHdlZGRpbmclMjBkZWNvciUyMGdvbGR8ZW58MHx8fHwxNzk2NDY1NjE4fDA&ixlib=rb-4.1.0&q=85",
@@ -96,7 +96,7 @@
     },
     "bridal_and_jewellery": {
       "url": "https://images.unsplash.com/photo-1727430228383-aa1fb59db8bf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwyfHxrZXJhbGElMjB3ZWRkaW5nfGVufDB8fHx8MTc5NjQ2NTYxOHww&ixlib=rb-4.1.0&q=85",
-      "description": "Kerala bride portrait in golden Kasavu saree, temple jewellery and jasmine",
+      "description": "Karnataka bride portrait in golden Kasavu saree, temple jewellery and jasmine",
       "placement": "Makeup & Styling / Bridal Fashion spotlight card"
     },
     "catering_and_sadya": {
@@ -128,32 +128,20 @@
     { "id": "event-coordinators", "title": "Event Coordinators", "malayalam": "കോർഡിനേറ്റർമാർ", "count": "14 Teams", "icon": "Users", "tag": "Day-of Logistics" },
     { "id": "venue", "title": "Venues & Auditoriums", "malayalam": "വേദികൾ & ഓഡിറ്റോറിയങ്ങൾ", "count": "34 Locations", "icon": "Landmark", "tag": "Heritage & Waterfront" }
   ],
-  "kerala_districts": [
-    "All Kerala",
-    "Ernakulam / Kochi",
-    "Thiruvananthapuram",
-    "Thrissur",
-    "Kozhikode (Calicut)",
-    "Kottayam",
-    "Kollam",
-    "Palakkad",
-    "Alappuzha",
-    "Kannur",
-    "Malappuram"
-  ],
+  "service_areas": ["Jayanagar", "Kengeri", "Banashankari", "Richmond", "Tavarekere", "Kanakpura", "Electronic City", "Nelamangala", "Yeshwantpura"],
   "layout_and_grids": {
     "header": {
       "style": "Crystal Glass Sticky Nav (backdrop-blur-xl bg-[#FAF6EE]/85 dark:bg-[#08281E]/90 border-b border-[#C59B27]/20)",
       "height": "h-20",
       "elements": [
-        "Brand Logo mark + 'Samarpana Concepts' serif typography with subtext 'Kerala Concierge'",
+        "Brand Logo mark + 'Samarpana Concepts' serif typography with subtext 'Karnataka Concierge'",
         "District / Pincode quick picker dropdown with live pincode detection",
         "Nav links: Categories, Vendor Spotlight, Muhurtham & Budget Tools, How It Works, List Your Business",
         "Enquiry Cart drawer trigger (with live badge counter) + 'Post Free Requirement' button"
       ]
     },
     "hero_section": {
-      "pattern": "Asymmetric Split Hero + Floating Kerala Pincode / Service Search Matrix",
+      "pattern": "Asymmetric Split Hero + Floating Karnataka Pincode / Service Search Matrix",
       "animation": "Framer Motion line-by-line staggered reveal for heading + subtle gold particle drift or floating card parallax",
       "search_bar": {
         "fields": ["Service Category Select (16 categories)", "City / District Select", "Event Date Picker", "Search Button"],
@@ -175,15 +163,15 @@
       ]
     },
     "editorial_marquee": {
-      "style": "Editorial Kasavu Ribbon with 30s infinite scroll, separated by gold Kerala Urli/Diya SVG glyphs, listing traditional rituals and modern celebration services"
+      "style": "Editorial Kasavu Ribbon with 30s infinite scroll, separated by gold Karnataka Urli/Diya SVG glyphs, listing traditional rituals and modern celebration services"
     },
     "planning_tools": {
-      "feature_1": "Kerala Muhurtham Finder (Chingam to Karkidakam traditional Malayalam calendar auspicious dates)",
+      "feature_1": "Karnataka Muhurtham Finder (Chingam to Karkidakam traditional Malayalam calendar auspicious dates)",
       "feature_2": "Interactive Event Budget Estimator (adjust guest count 100-2500, sliders for Sadya, Mandapam, Photography, Venue; instant cost breakdown)",
       "feature_3": "Download / WhatsApp Estimate PDF Generator"
     },
     "enquiry_three_step": {
-      "step_1": "1. Explore Verified Talents (filter by Kerala district & budget)",
+      "step_1": "1. Explore Verified Talents (filter by Karnataka district & budget)",
       "step_2": "2. Build Your Event Basket (add packages or custom requests into single enquiry)",
       "step_3": "3. Direct WhatsApp & Verified Booking Concierge with zero hidden markups"
     },
@@ -191,28 +179,28 @@
       "layout": "Curated 3-column card grid with verified badge, starting price in INR, ratings, reviews, location tag, and quick-enquire modal"
     },
     "vendor_registration_cta": {
-      "style": "Deep Kerala Green (#08281E) container with Kasavu gold border framing, dual CTAs: 'Register as Vendor' and 'Talk to Concierge'"
+      "style": "Deep Karnataka Green (#08281E) container with Kasavu gold border framing, dual CTAs: 'Register as Vendor' and 'Talk to Concierge'"
     }
   },
   "interactive_components": {
     "enquiry_cart_modal": {
       "description": "Slide-over or Dialog basket containing selected vendors & packages with date, guest count, and direct lead submission to backend /api/enquiries",
-      "fields": ["Full Name", "Phone / WhatsApp (with +91 Kerala prefix)", "Event Date", "District / Venue Location", "Notes"]
+      "fields": ["Full Name", "Phone / WhatsApp (with +91 India country code)", "Event Date", "District / Venue Location", "Notes"]
     },
     "vendor_detail_modal": {
       "description": "Rich profile modal showcasing portfolio photos, package tiers (e.g. Traditional Kasavu Package, Royal Waterfront Package), inclusions, pricing, and 'Add to Enquiry Basket' CTA"
     },
     "vendor_registration_modal": {
-      "description": "Lead capture dialog for Kerala event vendors to submit business name, category, district, phone, and Instagram link"
+      "description": "Lead capture dialog for Karnataka event vendors to submit business name, category, district, phone, and Instagram link"
     }
   },
   "instructions_to_main_agent": [
-    "Follow the art direction: 'Samarpana Concepts' in rich Kerala festival tones (deep green #08281E, Kasavu ivory #FAF6EE, antique gold #C59B27). No default boring SaaS blues or generic violet gradients.",
+    "Follow the art direction: 'Samarpana Concepts' in rich Karnataka festival tones (deep green #08281E, Kasavu ivory #FAF6EE, antique gold #C59B27). No default boring SaaS blues or generic violet gradients.",
     "Implement Lenis smooth scrolling or smooth CSS momentum scrolling. Use Framer Motion for line-by-line staggered text reveals in the hero section.",
     "Ensure all 16 original Eventkompany categories are represented with clean icons, Malayalam subtitles, and working search filters.",
-    "Build a fully functioning frontend connected with FastAPI backend (/api/vendors, /api/categories, /api/enquiries, /api/leads) with realistic Kerala vendor sample data (Kochi, Thrissur, Trivandrum, Kozhikode, Kottayam).",
+    "Build a fully functioning frontend connected with FastAPI backend (/api/vendors, /api/categories, /api/enquiries, /api/leads) with realistic Karnataka vendor sample data (Jayanagar, Kengeri, Banashankari, Richmond, Tavarekere, Kanakpura, Electronic City, Nelamangala, Yeshwantpura).",
     "Include the working Enquiry Basket / Cart state allowing users to pick multiple vendors and submit an inquiry in one clean checkout experience.",
-    "Include both the Muhurtham Dates calendar widget and the interactive Kerala Wedding Budget Calculator (slider for guests, dynamic cost calculation).",
+    "Include both the Muhurtham Dates calendar widget and the interactive Karnataka Wedding Budget Calculator (slider for guests, dynamic cost calculation).",
     "Ensure every interactive element has a clear data-testid attribute (e.g., data-testid='hero-search-input', data-testid='category-filter-photographers', data-testid='enquiry-cart-trigger', data-testid='submit-enquiry-btn').",
     "Header must use crystal glassmorphism and NEVER be transparent over text. Text contrast must meet APCA / WCAG AA standards."
   ],

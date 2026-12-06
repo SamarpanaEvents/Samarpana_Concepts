@@ -103,7 +103,7 @@ export default function CartDrawer() {
                           <input type="date" value={form.event_date} onChange={set("event_date")}
                             className="w-full rounded-xl border border-gold/30 bg-white py-3 pl-11 pr-3 text-sm outline-none focus:border-gold" />
                         </label>
-                        <input placeholder="District / venue area" value={form.district} onChange={set("district")}
+                        <input placeholder="Area / venue" value={form.district} onChange={set("district")}
                           className="rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
                       </div>
                       <textarea placeholder="Notes — guest count, muhurtham time, preferences…" rows={3} value={form.notes} onChange={set("notes")}

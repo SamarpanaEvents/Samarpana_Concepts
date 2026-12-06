@@ -4,8 +4,8 @@ import { BadgeCheck, ShieldCheck, Headphones } from "lucide-react";
 import { Reveal } from "../Reveal";
 
 const STATS = [
-  { to: 240, suffix: "+", label: "Verified Kerala vendors", sub: "Curated through 3-tier vetting" },
-  { to: 5000, suffix: "+", label: "Pincodes covered", sub: "Across all 14 Kerala districts" },
+  { to: 240, suffix: "+", label: "Verified Karnataka vendors", sub: "Curated through 3-tier vetting" },
+  { to: 9, suffix: "", label: "Areas covered", sub: "Across Bengaluru and nearby towns" },
   { to: 16, suffix: "", label: "Specialised categories", sub: "From mandapam to sadya feast" },
   { to: 12800, suffix: "+", label: "Celebrations orchestrated", sub: "4.92 / 5 satisfaction rating" },
 ];

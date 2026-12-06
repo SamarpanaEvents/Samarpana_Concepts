@@ -1,3 +1,4 @@
+import { CITIES } from "../lib/locations";
 import { Instagram, Facebook, Youtube, Mail, MapPin, Phone } from "lucide-react";
 import Logo from "./Logo";
 
@@ -12,7 +13,7 @@ export default function Footer() {
           <Logo light />
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/65">
             Samarpana means devotion — and devotion is what we curate. A trusted marketplace
-            connecting Kerala's families with the finest event professionals, from sadya caterers
+            connecting Karnataka's families with the finest event professionals, from sadya caterers
             to candid cinematographers.
           </p>
           <div className="mt-7 flex gap-3">
@@ -35,15 +36,15 @@ export default function Footer() {
         <div className="md:col-span-2">
           <h4 className="font-mono text-[11px] uppercase tracking-[0.25em] text-gold">Cities</h4>
           <ul className="mt-5 space-y-3 text-sm text-ivory/70">
-            {["Kochi", "Thrissur", "Thiruvananthapuram", "Kozhikode", "Kottayam", "Palakkad"].map((c) => (
-              <li key={c}><a href={`/services/all?q=${encodeURIComponent(c)}`} className="hover:text-gold transition-colors">{c}</a></li>
+            {CITIES.map((c) => (
+              <li key={c}><a href={`/services/all?district=${encodeURIComponent(c)}`} className="hover:text-gold transition-colors">{c}</a></li>
             ))}
           </ul>
         </div>
         <div className="md:col-span-3">
           <h4 className="font-mono text-[11px] uppercase tracking-[0.25em] text-gold">Concierge</h4>
           <ul className="mt-5 space-y-4 text-sm text-ivory/70">
-            <li className="flex items-start gap-3"><MapPin className="mt-0.5 h-4 w-4 text-gold/70" />2nd Floor, Marine Drive Towers, Ernakulam, Kerala 682031</li>
+            <li className="flex items-start gap-3"><MapPin className="mt-0.5 h-4 w-4 text-gold/70" />Banashankari, Bengaluru, Karnataka</li>
             <li className="flex items-center gap-3"><Phone className="h-4 w-4 text-gold/70" />+91 484 000 1234</li>
             <li className="flex items-center gap-3"><Mail className="h-4 w-4 text-gold/70" />hello@samarpanaconcepts.in</li>
           </ul>
@@ -52,7 +53,7 @@ export default function Footer() {
       <div className="border-t border-ivory/10">
         <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-3 px-5 sm:px-8 py-6 text-xs text-ivory/45">
           <p>© {new Date().getFullYear()} Samarpana Concepts. All celebrations reserved.</p>
-          <p className="font-serif italic text-sm text-gold/60">Crafted with devotion in Kerala</p>
+          <p className="font-serif italic text-sm text-gold/60">Crafted with devotion in Karnataka</p>
         </div>
       </div>
     </footer>

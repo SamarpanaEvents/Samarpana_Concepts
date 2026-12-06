@@ -10,7 +10,7 @@ export default function CategoryPage() {
   const [categories, setCategories] = useState([]);
   const [vendors, setVendors] = useState(null);
   const [districts, setDistricts] = useState([]);
-  const district = params.get("district") || "All Kerala";
+  const district = params.get("district") || "All Karnataka";
   const q = params.get("q") || "";
 
   useEffect(() => {
@@ -23,20 +23,20 @@ export default function CategoryPage() {
     setVendors(null);
     const query = {};
     if (slug !== "all") query.category = slug;
-    if (district !== "All Kerala") query.district = district;
+    if (district !== "All Karnataka") query.district = district;
     if (q) query.q = q;
     api.get("/vendors", { params: query }).then((r) => setVendors(r.data)).catch(() => setVendors([]));
   }, [slug, district, q]);
 
   const cat = categories.find((c) => c.id === slug);
-  const title = slug === "all" ? "Every vendor, every district" : cat?.title || "Vendors";
+  const title = slug === "all" ? "Every vendor, every area" : cat?.title || "Vendors";
   const sub = slug === "all"
-    ? "Browse verified event professionals across Kerala — filter by district to see who's near you."
-    : cat?.blurb || "Verified event professionals across Kerala.";
+    ? "Browse verified event professionals across Karnataka — filter by area to see who's near you."
+    : cat?.blurb || "Verified event professionals across Karnataka.";
 
   const setDistrict = (d) => {
     const next = new URLSearchParams(params);
-    if (d === "All Kerala") next.delete("district"); else next.set("district", d);
+    if (d === "All Karnataka") next.delete("district"); else next.set("district", d);
     setParams(next, { replace: true });
   };
 
@@ -53,7 +53,7 @@ export default function CategoryPage() {
         </Reveal>
 
         <div className="no-scrollbar mt-9 flex gap-2 overflow-x-auto pb-2" data-testid="district-filter-row">
-          {["All Kerala", ...districts].map((d) => (
+          {["All Karnataka", ...districts].map((d) => (
             <button key={d} data-testid={`district-chip-${d.toLowerCase().replace(/[^a-z]+/g, "-")}`} onClick={() => setDistrict(d)}
               className={`shrink-0 rounded-full border px-4.5 px-5 py-2.5 text-xs font-semibold tracking-wide transition-all duration-300 ${district === d ? "border-pine bg-pine text-ivory" : "border-gold/30 bg-white text-pine hover:border-gold"}`}>
               {d}
@@ -69,7 +69,7 @@ export default function CategoryPage() {
           <div className="mt-16 rounded-3xl border border-dashed border-gold/40 bg-sand/40 py-20 text-center" data-testid="vendors-empty-state">
             <p className="font-serif text-2xl text-pine">No vendors here yet</p>
             <p className="mx-auto mt-2 max-w-sm text-sm text-sage">
-              Try another district, or clear your search — new professionals join Samarpana every week.
+              Try another area, or clear your search — new professionals join Samarpana every week.
             </p>
           </div>
         ) : (

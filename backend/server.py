@@ -6,6 +6,7 @@ from starlette.middleware.cors import CORSMiddleware
 
 import os
 
+from locations import CITY_PINCODES
 from seed_data import SAMPLE_CATEGORIES, build_vendors
 
 from db import connection, insert, one, query
@@ -129,8 +130,7 @@ async def get_categories():
 
 @api_router.get("/cities", response_model=List[str])
 async def get_cities():
-    docs = await query("select distinct district from samarpana.vendors order by district")
-    return [row["district"] for row in docs]
+    return list(CITY_PINCODES)
 
 
 @api_router.get("/vendors", response_model=List[Vendor])
@@ -146,7 +146,7 @@ async def get_vendors(
     if category and category not in ("all", "all-categories"):
         filters.append("%s = any(categories)")
         params.append(category)
-    if district and district not in ("all", "All Kerala"):
+    if district and district not in ("all", "All Karnataka"):
         filters.append("district = %s")
         params.append(district)
     if featured is not None:

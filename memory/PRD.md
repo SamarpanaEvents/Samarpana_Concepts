@@ -1,7 +1,7 @@
 # PRD — Samarpana Concepts (Eventkompany clone)
 
 ## Original problem statement
-Clone https://eventkompany.com/ — a Kerala event-vendor marketplace. User choices (answered via ask_human):
+Clone https://eventkompany.com/ — a Karnataka event-vendor marketplace. User choices (answered via ask_human):
 - Scope: **Full marketplace flow** — search by city, enquiries, cart (working backend + sample data)
 - Content: same layout/structure, **rewritten text + freshly sourced images**
 - Branding: different placeholder brand — **"Samarpana Concepts"**
@@ -46,5 +46,5 @@ Search by city/pincode; 16 categories; vendor profiles with packages & reviews; 
 ## Next tasks
 1. Owner provides real alert email + activates CallMeBot (number with country code + API key) → WhatsApp/email alerts go live.
 2. Booking confirmation flow — auto-confirm a date on acceptance and take a token deposit.
-3. Swap sample vendors for the real Kerala roster.
+3. Swap sample vendors for the real Karnataka roster.
 4. Live muhurtham dates from a panchangam API.

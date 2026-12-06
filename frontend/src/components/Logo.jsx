@@ -17,7 +17,7 @@ export default function Logo({ light = false }) {
           Samarpana
         </span>
         <span className={`block font-mono text-[9px] tracking-[0.3em] uppercase mt-1 ${light ? "text-ivory/60" : "text-golddeep"}`}>
-          Concepts · Kerala
+          Concepts · Karnataka
         </span>
       </span>
     </a>
