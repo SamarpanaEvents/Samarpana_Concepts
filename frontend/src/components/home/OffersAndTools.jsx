@@ -5,18 +5,18 @@ import { Reveal, Eyebrow } from "../Reveal";
 
 const OFFERS = [
   { img: "https://images.unsplash.com/photo-1570907870057-e1e338bc0665?w=1200&q=80&auto=format&fit=crop", icon: Car, title: "The Wedding Season Edit", sub: "Vintage cars & guest fleets with seasonal rates", to: "/services/travel-assistance" },
-  { img: "https://images.pexels.com/photos/34598092/pexels-photo-34598092.jpeg?auto=compress&cs=tinysrgb&w=1200", icon: Sparkles, title: "Bring the Energy", sub: "Chenda melam, DJ nights & live entertainment", to: "/services/entertainments" },
+  { img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Dollu_Kunitha_Dance.jpg/960px-Dollu_Kunitha_Dance.jpg", icon: Sparkles, title: "Bring the Energy", sub: "Dollu Kunitha, Yakshagana & DJ nights", to: "/services/entertainments" },
   { img: "https://images.unsplash.com/photo-1715285977649-4a83c0820399?w=1200&q=80&auto=format&fit=crop", icon: Heart, title: "Photography for Every Ritual", sub: "Candid, film & traditional packages for 2026 dates", to: "/services/photographers" },
 ];
 
 const MUHURTHAMS = [
-  ["Sun", "Feb 1, 2026", "Kumbham"], ["Sun", "Feb 15, 2026", "Kumbham"], ["Sun", "Mar 8, 2026", "Meenam"],
-  ["Sun", "Apr 26, 2026", "Medam"], ["Sun", "May 10, 2026", "Edavam"], ["Sun", "Jun 21, 2026", "Mithunam"],
-  ["Fri", "Nov 20, 2026", "Vrischikam"], ["Wed", "Dec 2, 2026", "Dhanu"],
+  ["Sun", "Feb 1, 2026"], ["Sun", "Feb 15, 2026"], ["Sun", "Mar 8, 2026"],
+  ["Sun", "Apr 26, 2026"], ["Sun", "May 10, 2026"], ["Sun", "Jun 21, 2026"],
+  ["Fri", "Nov 20, 2026"], ["Wed", "Dec 2, 2026"],
 ];
 
 const SERVICES = [
-  { key: "catering", label: "Sadya catering", per: "₹650 / guest", on: true },
+  { key: "catering", label: "Karnataka oota catering", per: "₹650 / guest", on: true },
   { key: "venue", label: "Venue & mandapam", per: "₹90,000", on: true },
   { key: "photographers", label: "Photography & film", per: "₹75,000", on: true },
   { key: "event-decorations", label: "Décor & florals", per: "₹85,000", on: true },
@@ -80,7 +80,6 @@ export default function OffersAndTools() {
                       className="group rounded-2xl border border-gold/25 bg-sand/50 p-4 transition-all duration-300 hover:border-gold hover:bg-goldsoft/40">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-golddeep">{m[0]}</p>
                       <p className="mt-1 font-serif text-lg font-semibold text-pine">{m[1]}</p>
-                      <p className="text-[11px] text-sage">{m[2]}</p>
                     </Link>
                   ))}
                 </div>

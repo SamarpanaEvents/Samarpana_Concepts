@@ -1,6 +1,6 @@
 const ITEMS = [
-  "Weddings", "Sadya Feasts", "Chenda Melam", "Mandapam Décor", "Candid Photography",
-  "Mehndi Nights", "Heritage Venues", "Live Music", "Engagements", "Housewarmings",
+  "Karnataka Weddings", "Wedding Oota", "Dollu Kunitha", "Jasmine Mantapa Décor", "Candid Photography",
+  "Arishina Shastra", "Heritage Venues", "Yakshagana", "Nischayathartha", "Gruhapravesha",
 ];
 
 const Glyph = () => (

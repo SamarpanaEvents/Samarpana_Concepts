@@ -47,7 +47,7 @@ export default function Hero() {
 
         <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8 }}
           className="mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-ivory/75">
-          Discover, compare and book top-rated event professionals near you — weddings, sadya feasts,
+          Discover, compare and book top-rated event professionals near you — weddings, Karnataka wedding oota,
           receptions, corporate galas and every celebration between.
         </motion.p>
 
@@ -58,7 +58,7 @@ export default function Hero() {
             <option value="all">All categories</option>
             <option value="photographers">Photographers</option>
             <option value="venue">Venues & Auditoriums</option>
-            <option value="catering">Catering & Sadya</option>
+            <option value="catering">Catering & Karnataka Oota</option>
             <option value="makeup-styling">Makeup & Styling</option>
             <option value="event-decorations">Event Decorations</option>
             <option value="mehandi">Mehandi Designers</option>

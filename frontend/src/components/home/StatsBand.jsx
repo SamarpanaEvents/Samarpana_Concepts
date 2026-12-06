@@ -6,7 +6,7 @@ import { Reveal } from "../Reveal";
 const STATS = [
   { to: 240, suffix: "+", label: "Verified Karnataka vendors", sub: "Curated through 3-tier vetting" },
   { to: 9, suffix: "", label: "Areas covered", sub: "Across Bengaluru and nearby towns" },
-  { to: 16, suffix: "", label: "Specialised categories", sub: "From mandapam to sadya feast" },
+  { to: 16, suffix: "", label: "Specialised categories", sub: "From mantapa décor to wedding oota" },
   { to: 12800, suffix: "+", label: "Celebrations orchestrated", sub: "4.92 / 5 satisfaction rating" },
 ];
 

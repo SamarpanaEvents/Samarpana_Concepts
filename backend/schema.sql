@@ -8,6 +8,7 @@ create table if not exists samarpana.categories (
     "order" integer not null,
     title text not null,
     malayalam text not null default '',
+    kannada text not null default '',
     count text not null default '',
     icon text not null default '',
     tag text not null default '',

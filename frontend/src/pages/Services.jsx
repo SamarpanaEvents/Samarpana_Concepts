@@ -37,7 +37,7 @@ export default function Services() {
                 <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-3 p-6">
                   <div>
                     <h2 className="font-serif text-2xl font-semibold text-ivory">{c.title}</h2>
-                    <p className="mt-1 text-xs text-ivory/70">{c.malayalam} · {c.count}</p>
+                    <p className="mt-1 text-xs text-ivory/70">{c.kannada && <><span lang="kn">{c.kannada}</span> · </>}{c.count}</p>
                   </div>
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/50 text-gold transition-all duration-500 group-hover:bg-gold group-hover:text-ink">
                     <ArrowRight className="h-4 w-4" />

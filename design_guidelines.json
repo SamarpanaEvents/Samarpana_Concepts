@@ -5,11 +5,11 @@
     "concept": "Karnataka Festival Opulence & Modern Editorial Luxury",
     "cultural_anchors": [
       "Deep Nilavukal & Temple Greens (#08281E / #0D3B2E)",
-      "Traditional Karnataka Kasavu Warm Ivory / Bone Silk (#FAF6EE / #F4EEDB)",
+      "Traditional Karnataka Silk Warm Ivory / Bone Silk (#FAF6EE / #F4EEDB)",
       "Anjanam Antique Gold & Brass (#D4AF37 / #C59B27 / #E5C365)",
       "Theyyam Vermilion & Saffron Accent (#C92A2A / #D9480F / #B02A37)"
     ],
-    "mood": "Reverent yet ultra-contemporary wedding & celebration concierge. A fusion of Karnataka classical temple aesthetics (Pookkalam symmetry, brass Nilavilakku warmth, Kasavu gold borders) and Awwwards-grade kinetic typography with crisp Bento architectural layouts.",
+    "mood": "Reverent yet ultra-contemporary wedding & celebration concierge. A fusion of Karnataka classical temple aesthetics (rangoli symmetry, brass deepa warmth, Mysore silk gold borders) and Awwwards-grade kinetic typography with crisp Bento architectural layouts.",
     "signature_moments": [
       "Kinetic Hero: Line-by-line staggered mask reveal for typography + floating live Karnataka stats pill",
       "Slow Editorial Ribbon (Marquee): Low-contrast warm ivory banner with antique gold glyphs drifting at 35s loop",
@@ -38,8 +38,8 @@
       "karnataka_green_deep": "#08281E",
       "karnataka_green_primary": "#0D3B2E",
       "karnataka_green_light": "#1B5242",
-      "kasavu_ivory": "#FAF6EE",
-      "kasavu_sand": "#F2EAD8",
+      "silk_ivory": "#FAF6EE",
+      "silk_sand": "#F2EAD8",
       "antique_gold": "#C59B27",
       "gold_hover": "#B3891D",
       "gold_subtle": "#F6E8BF",
@@ -66,15 +66,15 @@
   "brand_identity": {
     "brand_name": "Samarpana Concepts",
     "tagline": "Curated Celebrations & Karnataka Event Concierge",
-    "tagline_malayalam_sub": "കേരളത്തിന്റെ പാരമ്പര്യവും പ്രൗഢിയും ഇഴചേർത്ത മംഗളവേദികൾ",
+    "tagline_kannada_sub": "ಕರ್ನಾಟಕದ ಸಂಪ್ರದಾಯ ಮತ್ತು ಸೊಬಗಿನ ಸಂಭ್ರಮಗಳು",
     "stats": [
       { "label": "Verified Karnataka Vendors", "value": "240+", "subtext": "Curated through 3-tier vetting" },
       { "label": "Areas Covered", "value": "9", "subtext": "Across Bengaluru and nearby towns" },
-      { "label": "Specialized Categories", "value": "16", "subtext": "From Mandapam to Sadya feast" },
+      { "label": "Specialized Categories", "value": "16", "subtext": "From Mandapam to Karnataka oota" },
       { "label": "Celebrations Orchestrated", "value": "12,800+", "subtext": "4.92 / 5 satisfaction rating" }
     ],
     "svg_logo": {
-      "concept": "Twin golden Nilavilakku flame stylised into an infinity knot intersecting a lotus petal",
+      "concept": "Twin golden deepa flames stylised into an infinity knot intersecting a lotus petal",
       "svg_code": "<svg viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg' className='w-9 h-9 text-[#C59B27]'><path d='M24 4C24 4 28 14 36 18C28 22 24 32 24 32C24 32 20 22 12 18C20 14 24 4 24 4Z' fill='currentColor' fillOpacity='0.9'/><circle cx='24' cy='24' r='18' stroke='currentColor' strokeWidth='1.5' strokeDasharray='2 3'/><path d='M24 32V44M18 44H30' stroke='currentColor' strokeWidth='2' strokeLinecap='round'/></svg>"
     }
   },
@@ -96,13 +96,13 @@
     },
     "bridal_and_jewellery": {
       "url": "https://images.unsplash.com/photo-1727430228383-aa1fb59db8bf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwyfHxrZXJhbGElMjB3ZWRkaW5nfGVufDB8fHx8MTc5NjQ2NTYxOHww&ixlib=rb-4.1.0&q=85",
-      "description": "Karnataka bride portrait in golden Kasavu saree, temple jewellery and jasmine",
+      "description": "Karnataka bride portrait in gold-bordered Mysore silk saree, temple jewellery and jasmine",
       "placement": "Makeup & Styling / Bridal Fashion spotlight card"
     },
-    "catering_and_sadya": {
+    "karnataka_catering": {
       "url": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDJ8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBmZWFzdCUyMGNhdGVyaW5nfGVufDB8fHx8MTc5NjQ2NTYyM3ww&ixlib=rb-4.1.0&q=85",
       "description": "Rich traditional wedding feast catering presentation",
-      "placement": "Traditional Sadya & Continental Catering showcase card"
+      "placement": "Traditional Karnataka Oota & Continental Catering showcase card"
     },
     "decor_details_gold": {
       "url": "https://images.unsplash.com/photo-1606293926249-ed22e446d476?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHw0fHx0cmFkaXRpb25hbCUyMGluZGlhbiUyMHdlZGRpbmclMjBkZWNvciUyMGdvbGR8ZW58MHx8fHwxNzk2NDY1NjE4fDA&ixlib=rb-4.1.0&q=85",
@@ -111,22 +111,22 @@
     }
   },
   "the_16_categories": [
-    { "id": "makeup-styling", "title": "Makeup & Styling", "malayalam": "മേക്കപ്പ് & ബ്യൂട്ടി", "count": "38 Artists", "icon": "Sparkles", "tag": "Bridal Specialist" },
-    { "id": "mehandi", "title": "Mehandi Designers", "malayalam": "മൈലാഞ്ചി ഡിസൈനർമാർ", "count": "24 Artists", "icon": "Feather", "tag": "Organic Henna" },
-    { "id": "anchor-emcee", "title": "Anchor / Emcee", "malayalam": "അവതാരികമാർ / എംസി", "count": "19 Hosts", "icon": "Mic", "tag": "Bilingual Pro" },
-    { "id": "catering", "title": "Catering & Sadya", "malayalam": "കാറ്ററിംഗ് & സദ്യ", "count": "42 Caterers", "icon": "UtensilsCrossed", "tag": "Traditional Sadya" },
-    { "id": "photographers", "title": "Photographers", "malayalam": "ഫോട്ടോഗ്രാഫർമാർ", "count": "56 Studios", "icon": "Camera", "tag": "Candid & Cinema" },
-    { "id": "travel-assistance", "title": "Travel Assistance", "malayalam": "യാത്രാ സൗകര്യങ്ങൾ", "count": "15 Fleets", "icon": "Car", "tag": "Luxury Sedans & Vans" },
-    { "id": "entertainments", "title": "Entertainments", "malayalam": "വിനോദ പരിപാടികൾ", "count": "22 Troupes", "icon": "Music", "tag": "Chenda Melam & Bands" },
-    { "id": "event-decorations", "title": "Event Decorations", "malayalam": "ഡെക്കറേഷൻസ്", "count": "48 Designers", "icon": "Flower2", "tag": "Floral Mandapam" },
-    { "id": "live-performances", "title": "Live Performances", "malayalam": "തത്സമയ സംഗീതം", "count": "20 Artists", "icon": "Guitar", "tag": "Acoustic & Fusion" },
-    { "id": "event-management", "title": "Event Management", "malayalam": "ഇവന്റ് മാനേജ്മെന്റ്", "count": "29 Companies", "icon": "Briefcase", "tag": "End-to-End Orchestration" },
-    { "id": "cakes-desserts", "title": "Cakes & Desserts", "malayalam": "കേക്കുകൾ & മധുരങ്ങൾ", "count": "31 Bakers", "icon": "Cake", "tag": "Multi-tier Custom" },
-    { "id": "printing-invitations", "title": "Printing & Invitations", "malayalam": "ക്ഷണക്കത്തുകൾ", "count": "18 Presses", "icon": "Mail", "tag": "Laser-cut & Digital" },
-    { "id": "gifts-keepsakes", "title": "Gifts & Keepsakes", "malayalam": "സമ്മാനങ്ങൾ & ഓർമ്മകൾ", "count": "25 Artisans", "icon": "Gift", "tag": "Brass & Aranmula Souvenirs" },
-    { "id": "fashion-jewellery", "title": "Fashion & Jewellery Rentals", "malayalam": "വസ്ത്ര-ആഭരണ വാടക", "count": "17 Boutiques", "icon": "Gem", "tag": "Kasavu & Temple Gold" },
-    { "id": "event-coordinators", "title": "Event Coordinators", "malayalam": "കോർഡിനേറ്റർമാർ", "count": "14 Teams", "icon": "Users", "tag": "Day-of Logistics" },
-    { "id": "venue", "title": "Venues & Auditoriums", "malayalam": "വേദികൾ & ഓഡിറ്റോറിയങ്ങൾ", "count": "34 Locations", "icon": "Landmark", "tag": "Heritage & Waterfront" }
+    {"id": "makeup-styling", "title": "Makeup & Styling", "kannada": "ಮೇಕಪ್ ಮತ್ತು ಅಲಂಕಾರ", "count": "38 Artists", "icon": "Sparkles", "tag": "Bridal Specialist"},
+    {"id": "mehandi", "title": "Mehandi Designers", "kannada": "ಮೆಹೆಂದಿ ವಿನ್ಯಾಸಕರು", "count": "24 Artists", "icon": "Feather", "tag": "Organic Henna"},
+    {"id": "anchor-emcee", "title": "Anchor / Emcee", "kannada": "ಕಾರ್ಯಕ್ರಮ ನಿರೂಪಕರು", "count": "19 Hosts", "icon": "Mic", "tag": "Bilingual Pro"},
+    {"id": "catering", "title": "Catering & Karnataka Oota", "kannada": "ಅಡುಗೆ ಸೇವೆ ಮತ್ತು ಊಟ", "count": "42 Caterers", "icon": "UtensilsCrossed", "tag": "Banana-leaf Wedding Oota"},
+    {"id": "photographers", "title": "Photographers", "kannada": "ಛಾಯಾಗ್ರಾಹಕರು", "count": "56 Studios", "icon": "Camera", "tag": "Candid & Cinema"},
+    {"id": "travel-assistance", "title": "Travel Assistance", "kannada": "ಪ್ರಯಾಣ ವ್ಯವಸ್ಥೆ", "count": "15 Fleets", "icon": "Car", "tag": "Vintage & Luxury Fleet"},
+    {"id": "entertainments", "title": "Entertainments", "kannada": "ಮನರಂಜನೆ", "count": "22 Troupes", "icon": "Music", "tag": "Dollu Kunitha & Bands"},
+    {"id": "event-decorations", "title": "Event Decorations", "kannada": "ಕಾರ್ಯಕ್ರಮದ ಅಲಂಕಾರ", "count": "48 Designers", "icon": "Flower2", "tag": "Floral Mandapam"},
+    {"id": "live-performances", "title": "Live Performances", "kannada": "ನೇರ ಪ್ರದರ್ಶನಗಳು", "count": "20 Artists", "icon": "Guitar", "tag": "Acoustic & Fusion"},
+    {"id": "event-management", "title": "Event Management", "kannada": "ಕಾರ್ಯಕ್ರಮ ನಿರ್ವಹಣೆ", "count": "29 Companies", "icon": "Briefcase", "tag": "End-to-End"},
+    {"id": "cakes-desserts", "title": "Cakes & Desserts", "kannada": "ಕೇಕ್ ಮತ್ತು ಸಿಹಿತಿಂಡಿಗಳು", "count": "31 Bakers", "icon": "Cake", "tag": "Multi-tier Custom"},
+    {"id": "printing-invitations", "title": "Printing & Invitations", "kannada": "ಮುದ್ರಣ ಮತ್ತು ಆಮಂತ್ರಣಗಳು", "count": "18 Presses", "icon": "Mail", "tag": "Laser-cut & Digital"},
+    {"id": "gifts-keepsakes", "title": "Gifts & Keepsakes", "kannada": "ಉಡುಗೊರೆಗಳು ಮತ್ತು ನೆನಪಿನ ಕಾಣಿಕೆಗಳು", "count": "25 Artisans", "icon": "Gift", "tag": "Channapatna & Brass"},
+    {"id": "fashion-jewellery", "title": "Fashion & Jewellery Rentals", "kannada": "ಬಟ್ಟೆ ಮತ್ತು ಆಭರಣ ಬಾಡಿಗೆ", "count": "17 Boutiques", "icon": "Gem", "tag": "Mysore Silk & Temple Gold"},
+    {"id": "event-coordinators", "title": "Event Coordinators", "kannada": "ಕಾರ್ಯಕ್ರಮ ಸಂಯೋಜಕರು", "count": "14 Teams", "icon": "Users", "tag": "Day-of Logistics"},
+    {"id": "venue", "title": "Venues & Auditoriums", "kannada": "ಸಮಾರಂಭದ ಸ್ಥಳಗಳು ಮತ್ತು ಸಭಾಂಗಣಗಳು", "count": "34 Locations", "icon": "Landmark", "tag": "Heritage & Waterfront"}
   ],
   "service_areas": ["Jayanagar", "Kengeri", "Banashankari", "Richmond", "Tavarekere", "Kanakpura", "Electronic City", "Nelamangala", "Yeshwantpura"],
   "layout_and_grids": {
@@ -149,25 +149,25 @@
       }
     },
     "stats_band": {
-      "style": "High-contrast Kasavu gold and deep green banner, 4-column balanced grid with border-r dividers and count-up counters"
+      "style": "High-contrast Silk gold and deep green banner, 4-column balanced grid with border-r dividers and count-up counters"
     },
     "category_bento": {
       "mode": "MODE A: TETRIS GRID (grid-cols-1 md:grid-cols-8 lg:grid-cols-12 gap-5 sm:gap-6)",
       "hierarchy": [
         "Card 1 (Photographers): col-span-12 md:col-span-8 row-span-2 - with imagery & sample portfolio strip",
         "Card 2 (Venues): col-span-12 md:col-span-4 row-span-2 - with waterfront/heritage tags",
-        "Card 3 (Catering & Sadya): col-span-12 md:col-span-4 - high-taste food preview",
+        "Card 3 (Catering & Karnataka Oota): col-span-12 md:col-span-4 - high-taste food preview",
         "Card 4 (Makeup & Styling): col-span-12 md:col-span-4 - bridal spotlight",
         "Card 5 (Decorations): col-span-12 md:col-span-4 - floral mandapam tags",
-        "Cards 6 to 16: Dynamic 2-column or 3-column micro-grid with category icons, Malayalam subtitles, and quick filter links"
+        "Cards 6 to 16: Dynamic 2-column or 3-column micro-grid with category icons, Kannada subtitles, and quick filter links"
       ]
     },
     "editorial_marquee": {
-      "style": "Editorial Kasavu Ribbon with 30s infinite scroll, separated by gold Karnataka Urli/Diya SVG glyphs, listing traditional rituals and modern celebration services"
+      "style": "Editorial Silk Ribbon with 30s infinite scroll, separated by gold Karnataka Urli/Diya SVG glyphs, listing traditional rituals and modern celebration services"
     },
     "planning_tools": {
-      "feature_1": "Karnataka Muhurtham Finder (Chingam to Karkidakam traditional Malayalam calendar auspicious dates)",
-      "feature_2": "Interactive Event Budget Estimator (adjust guest count 100-2500, sliders for Sadya, Mandapam, Photography, Venue; instant cost breakdown)",
+      "feature_1": "Muhurtham Finder with sample wedding dates",
+      "feature_2": "Interactive Event Budget Estimator (adjust guest count 100-2500, sliders for Karnataka catering, Mandapam, Photography, Venue; instant cost breakdown)",
       "feature_3": "Download / WhatsApp Estimate PDF Generator"
     },
     "enquiry_three_step": {
@@ -179,7 +179,7 @@
       "layout": "Curated 3-column card grid with verified badge, starting price in INR, ratings, reviews, location tag, and quick-enquire modal"
     },
     "vendor_registration_cta": {
-      "style": "Deep Karnataka Green (#08281E) container with Kasavu gold border framing, dual CTAs: 'Register as Vendor' and 'Talk to Concierge'"
+      "style": "Deep Karnataka Green (#08281E) container with Silk gold border framing, dual CTAs: 'Register as Vendor' and 'Talk to Concierge'"
     }
   },
   "interactive_components": {
@@ -188,16 +188,16 @@
       "fields": ["Full Name", "Phone / WhatsApp (with +91 India country code)", "Event Date", "District / Venue Location", "Notes"]
     },
     "vendor_detail_modal": {
-      "description": "Rich profile modal showcasing portfolio photos, package tiers (e.g. Traditional Kasavu Package, Royal Waterfront Package), inclusions, pricing, and 'Add to Enquiry Basket' CTA"
+      "description": "Rich profile modal showcasing portfolio photos, package tiers (e.g. Traditional Silk Package, Royal Waterfront Package), inclusions, pricing, and 'Add to Enquiry Basket' CTA"
     },
     "vendor_registration_modal": {
       "description": "Lead capture dialog for Karnataka event vendors to submit business name, category, district, phone, and Instagram link"
     }
   },
   "instructions_to_main_agent": [
-    "Follow the art direction: 'Samarpana Concepts' in rich Karnataka festival tones (deep green #08281E, Kasavu ivory #FAF6EE, antique gold #C59B27). No default boring SaaS blues or generic violet gradients.",
+    "Follow the art direction: 'Samarpana Concepts' in rich Karnataka festival tones (deep green #08281E, Silk ivory #FAF6EE, antique gold #C59B27). No default boring SaaS blues or generic violet gradients.",
     "Implement Lenis smooth scrolling or smooth CSS momentum scrolling. Use Framer Motion for line-by-line staggered text reveals in the hero section.",
-    "Ensure all 16 original Eventkompany categories are represented with clean icons, Malayalam subtitles, and working search filters.",
+    "Ensure all 16 original Eventkompany categories are represented with clean icons, Kannada subtitles, and working search filters.",
     "Build a fully functioning frontend connected with FastAPI backend (/api/vendors, /api/categories, /api/enquiries, /api/leads) with realistic Karnataka vendor sample data (Jayanagar, Kengeri, Banashankari, Richmond, Tavarekere, Kanakpura, Electronic City, Nelamangala, Yeshwantpura).",
     "Include the working Enquiry Basket / Cart state allowing users to pick multiple vendors and submit an inquiry in one clean checkout experience.",
     "Include both the Muhurtham Dates calendar widget and the interactive Karnataka Wedding Budget Calculator (slider for guests, dynamic cost calculation).",

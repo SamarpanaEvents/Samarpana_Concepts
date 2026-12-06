@@ -3,7 +3,7 @@ import { Instagram, Facebook, Youtube, Mail, MapPin, Phone } from "lucide-react"
 import Logo from "./Logo";
 
 const CAT_LINKS = ["photographers", "venue", "catering", "makeup-styling", "event-decorations", "cakes-desserts"];
-const TITLES = { photographers: "Photographers", venue: "Venues", catering: "Catering & Sadya", "makeup-styling": "Makeup & Styling", "event-decorations": "Event Decorations", "cakes-desserts": "Cakes & Desserts" };
+const TITLES = { photographers: "Photographers", venue: "Venues", catering: "Catering & Karnataka Oota", "makeup-styling": "Makeup & Styling", "event-decorations": "Event Decorations", "cakes-desserts": "Cakes & Desserts" };
 
 export default function Footer() {
   return (
@@ -13,7 +13,7 @@ export default function Footer() {
           <Logo light />
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/65">
             Samarpana means devotion — and devotion is what we curate. A trusted marketplace
-            connecting Karnataka's families with the finest event professionals, from sadya caterers
+            connecting Karnataka's families with the finest event professionals, from Karnataka caterers
             to candid cinematographers.
           </p>
           <div className="mt-7 flex gap-3">
@@ -55,6 +55,14 @@ export default function Footer() {
           <p>© {new Date().getFullYear()} Samarpana Concepts. All celebrations reserved.</p>
           <p className="font-serif italic text-sm text-gold/60">Crafted with devotion in Karnataka</p>
         </div>
+        <p className="mx-auto max-w-7xl px-5 pb-5 text-xs text-ivory/65 sm:px-8">
+          Photos by{" "}
+          <a className="underline" href="https://commons.wikimedia.org/wiki/File:Bisibele_bath.jpg">Vidya pmysore (Bisi bele bath)</a>
+          {" and "}
+          <a className="underline" href="https://commons.wikimedia.org/wiki/File:Dollu_Kunitha_Dance.jpg">Sujphotographer (Dollu Kunitha)</a>
+          {" · "}
+          <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+        </p>
       </div>
     </footer>
   );

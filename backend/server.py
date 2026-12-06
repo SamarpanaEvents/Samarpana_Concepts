@@ -20,6 +20,7 @@ class Category(BaseModel):
     id: str
     title: str
     malayalam: str = ""
+    kannada: str = ""
     count: str = ""
     icon: str = ""
     tag: str = ""

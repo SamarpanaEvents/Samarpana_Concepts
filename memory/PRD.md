@@ -11,7 +11,7 @@ Clone https://eventkompany.com/ — a Karnataka event-vendor marketplace. User c
 - **Backend** `/app/backend/server.py` + `seed_data.py`: FastAPI + Motor (MongoDB `test_database`). Collections: `categories` (16), `vendors` (30, with packages/reviews/gallery), `enquiries`, `vendor_leads`. Seed runs on startup only if collections are empty (idempotent).
 - **Frontend** `/app/frontend/src`: React 19 + framer-motion 11 + lenis. Pages: Home, Services (all categories), CategoryPage (`/services/:slug`, slug `all` supported), VendorProfile (`/vendor/:id`), VendorRegister (`/register`). Cart = localStorage context + slide-over drawer → POST /api/enquiries.
 - **APIs**: GET /api/health, /api/categories, /api/cities, /api/vendors (?category&district&q&featured), /api/vendors/{id}; POST /api/enquiries (validated 422), /api/vendor-leads.
-- Design system: temple-green (#08281E/#0D3B2E), Kasavu ivory (#FAF6EE), antique gold (#C59B27), vermilion CTA; Cormorant Garamond serif + Plus Jakarta Sans + JetBrains Mono eyebrows; grain overlay, clip-frames, marquee 42s.
+- Design system: temple-green (#08281E/#0D3B2E), silk ivory (#FAF6EE), antique gold (#C59B27), vermilion CTA; Cormorant Garamond serif + Plus Jakarta Sans + JetBrains Mono eyebrows; grain overlay, clip-frames, marquee 42s.
 
 ## User personas
 - **Family planning a wedding** (primary): browses categories, filters by district, adds packages to basket, sends one combined enquiry.

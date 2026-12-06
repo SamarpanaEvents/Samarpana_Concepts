@@ -14,7 +14,7 @@ const ImgCard = ({ cat, span, h }) => (
     <span className="absolute left-5 top-5 rounded-full bg-ivory/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-pine backdrop-blur">{cat.tag}</span>
     <div className="absolute bottom-0 left-0 right-0 p-6">
       <p className="font-serif text-2xl sm:text-3xl font-semibold text-ivory leading-tight">{cat.title}</p>
-      <p className="mt-1 text-xs text-ivory/70">{cat.malayalam} · {cat.count}</p>
+      <p className="mt-1 text-xs text-ivory/70">{cat.kannada && <><span lang="kn">{cat.kannada}</span> · </>}{cat.count}</p>
       <span className="mt-3 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gold opacity-0 -translate-x-2 transition-all duration-500 group-hover:opacity-100 group-hover:translate-x-0">
         Explore <ArrowRight className="h-3.5 w-3.5" />
       </span>
