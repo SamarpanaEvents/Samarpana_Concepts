@@ -6,6 +6,7 @@ import { formatApiError } from "../lib/api";
 import { useAuth, roleHome } from "../context/AuthContext";
 import GoogleSignIn from "../components/GoogleSignIn";
 import PasswordRecovery from "../components/PasswordRecovery";
+import PasswordInput from "../components/PasswordInput";
 import { Eyebrow } from "../components/Reveal";
 
 export default function Login() {
@@ -49,7 +50,7 @@ export default function Login() {
         <form onSubmit={submit} data-testid="login-form" className="mt-9 space-y-4 rounded-3xl border border-gold/25 bg-white p-7 sm:p-8">
           <input type="email" required placeholder="Email" data-testid="login-email" value={email} onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
-          <input type="password" required placeholder="Password" data-testid="login-password" value={password} onChange={(e) => setPassword(e.target.value)}
+          <PasswordInput autoComplete="current-password" required placeholder="Password" data-testid="login-password" value={password} onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
           <div className="text-right">
             <Link to="/login?forgot=1" data-testid="login-forgot-password-link"
