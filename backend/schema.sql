@@ -101,6 +101,10 @@ create table if not exists samarpana.enquiries (
     created_at timestamptz not null default now()
 );
 
+alter table samarpana.enquiries add column if not exists customer_id text;
+create index if not exists enquiries_customer_created_idx
+    on samarpana.enquiries (customer_id, created_at desc) where customer_id is not null;
+
 create table if not exists samarpana.vendor_leads (
     id text primary key,
     business_name text not null,

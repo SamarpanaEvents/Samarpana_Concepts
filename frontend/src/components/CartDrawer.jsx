@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgeCheck, CalendarDays, CheckCircle2, Loader2, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
@@ -55,9 +56,10 @@ export default function CartDrawer() {
                 <CheckCircle2 className="h-16 w-16 text-fern" strokeWidth={1.2} />
                 <h4 className="font-serif text-3xl font-semibold text-pine">Enquiry sent</h4>
                 <p className="text-sm leading-relaxed text-sage max-w-xs">
-                  Reference <span className="font-mono text-golddeep">{done.id}</span>. Our concierge will reach
-                  each vendor and call you within a few hours with confirmations.
+                  Reference <span className="font-mono text-golddeep">{done.id}</span>.{" "}
+                  {done.tracked ? "Follow each vendor’s response in your account." : "Our concierge will reach out about confirmations."}
                 </p>
+                {done.tracked && <Link to="/my-enquiries" onClick={close} className="text-sm font-semibold text-pine underline">View my enquiries</Link>}
                 <button onClick={close} className="mt-2 rounded-full bg-pine px-7 py-3 text-sm font-semibold text-ivory hover:bg-ink">Continue exploring</button>
               </div>
             ) : (

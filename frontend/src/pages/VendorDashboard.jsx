@@ -1,43 +1,43 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { CalendarDays, CheckCircle2, Clock, Inbox, MapPin, Pencil, Phone, XCircle } from "lucide-react";
-import { api, formatApiError, inr } from "../lib/api";
+import { CalendarDays, Clock, Inbox, MapPin, Pencil, Phone } from "lucide-react";
+import { api, formatApiError } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { Eyebrow } from "../components/Reveal";
 
-const CHIP = {
-  pending: "bg-goldsoft text-golddeep",
-  accepted: "bg-fern/10 text-fern",
-  declined: "bg-verm/10 text-verm",
-};
+import EnquiryNegotiation from "../components/EnquiryNegotiation";
 
 export default function VendorDashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
-  const [busyId, setBusyId] = useState("");
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    api.get("/vendor/dashboard").then((r) => setData(r.data)).catch((e) => toast.error(formatApiError(e.response?.data?.detail)));
-  }, []);
-
-  const setStatus = async (enquiryId, itemId, status) => {
-    setBusyId(itemId);
+  const refresh = async () => {
     try {
-      await api.patch("/vendor/enquiries/status", { enquiry_id: enquiryId, item_id: itemId, status });
-      setData((prev) => ({
-        ...prev,
-        enquiries: prev.enquiries.map((e) => e.id !== enquiryId ? e : {
-          ...e, items: e.items.map((i) => i.id !== itemId ? i : { ...i, status }),
-        }),
-      }));
-      toast.success(status === "accepted" ? "Marked as accepted" : "Marked as declined");
+      const { data } = await api.get("/vendor/dashboard");
+      setData(data);
+      setError("");
     } catch (err) {
-      toast.error(formatApiError(err.response?.data?.detail));
-    } finally {
-      setBusyId("");
+      const message = formatApiError(err.response?.data?.detail);
+      setError(message);
+      toast.error(message);
     }
   };
+
+  useEffect(() => { refresh(); }, []);
+
+  const updateItem = (enquiryId, item) => setData((prev) => ({
+    ...prev,
+    enquiries: prev.enquiries.map((e) => e.id !== enquiryId ? e : {
+      ...e, items: e.items.map((i) => i.id !== item.id ? i : item),
+    }),
+  }));
+
+  if (!data && error) return <main className="py-32 text-center">
+    <p role="alert">{error}</p>
+    <button type="button" className="mt-3 underline" onClick={refresh}>Retry</button>
+  </main>;
 
   if (!data) return <main className="py-32 text-center text-sage" data-testid="vendor-dashboard-loading">Loading dashboard…</main>;
 
@@ -70,8 +70,8 @@ export default function VendorDashboard() {
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-3 gap-4">
-          {[["Pending", counts.pending || 0, "text-golddeep"], ["Accepted", counts.accepted || 0, "text-fern"], ["Declined", counts.declined || 0, "text-verm"]].map(([label, val, color]) => (
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[["Pending", counts.pending || 0, "text-golddeep"], ["Negotiating", (counts.quoted || 0) + (counts.countered || 0), "text-pine"], ["Accepted", counts.accepted || 0, "text-fern"], ["Declined", counts.declined || 0, "text-verm"]].map(([label, val, color]) => (
             <div key={label} className="rounded-3xl border border-gold/25 bg-white px-6 py-5 text-center" data-testid={`dashboard-stat-${label.toLowerCase()}`}>
               <p className={`font-serif text-3xl font-semibold ${color}`}>{val}</p>
               <p className="mt-1 text-[11px] uppercase tracking-widest text-sage">{label}</p>
@@ -82,6 +82,7 @@ export default function VendorDashboard() {
         <h2 className="mt-14 flex items-center gap-2 font-serif text-2xl font-semibold text-pine">
           <Inbox className="h-5 w-5 text-gold" /> Enquiries
         </h2>
+        <button type="button" onClick={refresh} className="mt-2 text-sm font-semibold text-pine underline">Refresh enquiries</button>
 
         {enquiries.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-dashed border-gold/40 bg-sand/40 py-16 text-center" data-testid="vendor-dashboard-empty">
@@ -109,29 +110,7 @@ export default function VendorDashboard() {
 
                 <div className="mt-4 space-y-3">
                   {e.items.map((i) => (
-                    <div key={i.id || i.title} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/20 bg-ivory px-4 py-3.5">
-                      <div>
-                        <p className="text-sm font-semibold text-body">{i.title}</p>
-                        <p className="text-xs text-sage">{i.price ? `from ${inr(i.price)}` : "Custom quote"}</p>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <span className={`rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest ${CHIP[i.status] || CHIP.pending}`} data-testid={`item-status-${i.id}`}>
-                          {i.status || "pending"}
-                        </span>
-                        {i.status !== "accepted" && (
-                          <button data-testid={`item-accept-${i.id}`} disabled={busyId === i.id} onClick={() => setStatus(e.id, i.id, "accepted")}
-                            className="flex items-center gap-1.5 rounded-full bg-fern px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-ivory hover:bg-pine transition-colors disabled:opacity-50">
-                            <CheckCircle2 className="h-3.5 w-3.5" /> Accept
-                          </button>
-                        )}
-                        {i.status !== "declined" && (
-                          <button data-testid={`item-decline-${i.id}`} disabled={busyId === i.id} onClick={() => setStatus(e.id, i.id, "declined")}
-                            className="flex items-center gap-1.5 rounded-full border border-verm/40 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-verm hover:bg-verm hover:text-ivory transition-colors disabled:opacity-50">
-                            <XCircle className="h-3.5 w-3.5" /> Decline
-                          </button>
-                        )}
-                      </div>
-                    </div>
+                    <EnquiryNegotiation key={i.id} enquiry={e} item={i} vendor onUpdate={updateItem} onRefresh={refresh} />
                   ))}
                 </div>
               </div>

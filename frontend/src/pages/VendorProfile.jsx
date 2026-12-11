@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { BadgeCheck, CalendarDays, CheckCircle2, Loader2, MapPin, ShoppingBag, Star, XCircle } from "lucide-react";
 import { api, inr } from "../lib/api";
@@ -37,12 +37,12 @@ export default function VendorProfile() {
     e.preventDefault();
     setSending(true);
     try {
-      await api.post("/enquiries", {
+      const { data } = await api.post("/enquiries", {
         ...form, district: vendor.district,
         items: [{ vendor_id: vendor.id, vendor_name: vendor.name, title: "Direct enquiry", price: vendor.starting_price }],
       });
-      setSent(true);
-      toast.success("Enquiry sent — our concierge will call you shortly");
+      setSent(data);
+      toast.success("Enquiry sent");
     } catch {
       toast.error("Could not send enquiry. Please try again.");
     } finally {
@@ -154,7 +154,11 @@ export default function VendorProfile() {
                   {sent ? (
                     <div className="py-8 text-center" data-testid="vendor-quick-enquiry-success">
                       <CheckCircle2 className="mx-auto h-14 w-14 text-fern" strokeWidth={1.2} />
-                      <p className="mt-3 text-sm text-sage">Sent! {vendor.name} will respond via our concierge within {vendor.response_time}.</p>
+                      {sent.tracked ? (
+                        <Link to="/my-enquiries" className="mt-3 inline-block text-sm font-semibold text-pine underline">View my enquiries</Link>
+                      ) : (
+                        <p className="mt-3 text-sm text-sage">Sent! Our concierge will reach out about the vendor’s response.</p>
+                      )}
                     </div>
                   ) : (
                     <form onSubmit={quickEnquiry} className="mt-5 space-y-3">

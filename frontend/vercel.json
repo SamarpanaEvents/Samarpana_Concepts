@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://samarpana-concepts-api.vercel.app/api/:path*"
+    },
+    {
+      "source": "/my-enquiries",
+      "destination": "/index.html"
     }
   ]
 }

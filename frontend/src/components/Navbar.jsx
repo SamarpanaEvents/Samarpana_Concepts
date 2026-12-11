@@ -101,6 +101,10 @@ export default function Navbar() {
                         <roleLink.icon className="h-4 w-4 text-golddeep" /> {roleLink.label}
                       </a>
                     )}
+                    {user.role === "family" && (
+                      <Link to="/my-enquiries" onClick={() => setMenu(false)}
+                        className="block px-5 py-3.5 text-sm font-semibold text-pine hover:bg-sand/70">My enquiries</Link>
+                    )}
                     <button data-testid="logout-btn" onClick={onLogout}
                       className="flex w-full items-center gap-3 border-t border-gold/15 px-5 py-3.5 text-sm font-semibold text-verm hover:bg-verm/5 transition-colors">
                       <LogOut className="h-4 w-4" /> Sign out
@@ -141,6 +145,10 @@ export default function Navbar() {
                     {roleLink && (
                       <a href={roleLink.to} onClick={(e) => { e.preventDefault(); setOpen(false); navigate(roleLink.to); }}
                         className="block rounded-xl px-3 py-3 font-serif text-xl text-pine hover:bg-sand/70">{roleLink.label}</a>
+                    )}
+                    {user.role === "family" && (
+                      <Link to="/my-enquiries" onClick={() => setOpen(false)}
+                        className="block rounded-xl px-3 py-3 font-serif text-xl text-pine hover:bg-sand/70">My enquiries</Link>
                     )}
                     <button onClick={onLogout} data-testid="mobile-logout-btn" className="w-full rounded-xl px-3 py-3 text-left font-serif text-xl text-verm hover:bg-verm/5">Sign out</button>
                   </>

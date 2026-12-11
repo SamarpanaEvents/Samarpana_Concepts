@@ -114,7 +114,10 @@ class BasketIn(BaseModel):
 class StatusIn(BaseModel):
     enquiry_id: str
     item_id: str
-    status: Literal["accepted", "declined"]
+    status: Literal["accepted", "declined", "quoted", "countered"]
+    revision: int = Field(default=0, ge=0)
+    amount: Optional[int] = Field(default=None, strict=True, gt=0, le=1_000_000_000)
+    details: str = Field(default="", max_length=2000)
 
 
 async def _check_lock(identifier: str):
@@ -332,8 +335,12 @@ async def put_basket(input: BasketIn, user=Depends(get_current_user)):
 # ---------------- enquiries & vendor leads ----------------
 
 @router.post("/enquiries")
-async def create_enquiry(input: EnquiryCreate, background: BackgroundTasks):
+async def create_enquiry(input: EnquiryCreate, background: BackgroundTasks, request: Request):
     doc = input.model_dump()
+    if any(request.cookies.get(key) for key in ("access_token", "refresh_token", "session_token")) or request.headers.get("Authorization"):
+        user = await get_current_user(request)
+        if user["role"] == "family":
+            doc["customer_id"] = user["user_id"]
     doc["id"] = f"ENQ-{uuid.uuid4().hex[:12]}"
     doc["status"] = "received"
     doc["created_at"] = _now().isoformat()
@@ -353,7 +360,19 @@ async def create_enquiry(input: EnquiryCreate, background: BackgroundTasks):
                     where not availability.blocked_dates @> excluded.blocked_dates
                 """, (vendor_id, doc["event_date"]), conn=conn)
     background.add_task(notify_new_enquiry, doc)
-    return {"id": doc["id"], "status": "received", "items_count": len(doc["items"])}
+    return {"id": doc["id"], "status": "received", "items_count": len(doc["items"]), "tracked": bool(doc.get("customer_id"))}
+
+
+@router.get("/enquiries/mine")
+async def my_enquiries(user=Depends(get_current_user)):
+    if user.get("role") != "family":
+        raise HTTPException(status_code=403, detail="Customer access only")
+    rows = await query(
+        """select id, event_date, created_at, items from samarpana.enquiries
+           where customer_id = %s order by created_at desc, id desc""",
+        (user["user_id"],),
+    )
+    return {"enquiries": rows}
 
 
 @router.post("/vendor-leads")
@@ -398,6 +417,7 @@ async def vendor_dashboard(user=Depends(get_current_user)):
             "id": e.get("id"), "name": e.get("name"), "phone": e.get("phone"), "email": e.get("email"),
             "event_date": e.get("event_date"), "district": e.get("district"), "notes": e.get("notes"),
             "created_at": e.get("created_at"),
+            "tracked": bool(e.get("customer_id")),
             "items": [i for i in e.get("items", []) if i.get("vendor_id") == vid],
         })
     return {"vendor": vendor, "enquiries": rows}
@@ -481,19 +501,59 @@ async def get_vendor_availability_public(vendor_id: str):
 async def update_enquiry_item_status(input: StatusIn, user=Depends(get_current_user)):
     if user.get("role") != "vendor" or not user.get("vendor_id"):
         raise HTTPException(status_code=403, detail="Vendor access only")
+    return await change_enquiry_status(input, vendor_id=user["vendor_id"])
+
+
+@router.patch("/enquiries/mine/status")
+async def respond_to_quote(input: StatusIn, user=Depends(get_current_user)):
+    if user.get("role") != "family":
+        raise HTTPException(status_code=403, detail="Customer access only")
+    return await change_enquiry_status(input, customer_id=user["user_id"])
+
+
+async def change_enquiry_status(input: StatusIn, *, vendor_id=None, customer_id=None):
+    is_vendor = vendor_id is not None
     async with connection() as conn:
         enquiry = await one(
-            "select items from samarpana.enquiries where id = %s for update",
+            "select customer_id, items from samarpana.enquiries where id = %s for update",
             (input.enquiry_id,), conn=conn,
         )
-        for item in enquiry["items"] if enquiry else []:
-            if item.get("id") == input.item_id and item.get("vendor_id") == user["vendor_id"]:
-                item.update(status=input.status, status_updated_at=_now().isoformat())
-                await update("enquiries", "id", input.enquiry_id, {"items": enquiry["items"]}, conn=conn)
-                break
-        else:
+        if not enquiry or (not is_vendor and enquiry["customer_id"] != customer_id):
             raise HTTPException(status_code=404, detail="Enquiry item not found")
-    return {"ok": True, "status": input.status}
+        item = next((item for item in enquiry["items"] if item.get("id") == input.item_id
+                     and (not is_vendor or item.get("vendor_id") == vendor_id)), None)
+        if item is None:
+            raise HTTPException(status_code=404, detail="Enquiry item not found")
+        history = item.get("history", [])
+        current = item.get("status", "pending")
+        if input.revision != len(history):
+            raise HTTPException(status_code=409, detail="This enquiry changed. Review the latest update and try again.")
+        allowed = {
+            "pending": {"quoted", "accepted", "declined"},
+            "quoted": {"quoted", "declined"},
+            "countered": {"quoted", "accepted", "declined"},
+        }.get(current, set()) if is_vendor else (
+            {"accepted", "declined", "countered"} if current == "quoted" else set()
+        )
+        if input.status not in allowed:
+            raise HTTPException(status_code=409, detail="This action is unavailable for the current enquiry status.")
+        details = input.details.strip()
+        if input.status in {"quoted", "countered"}:
+            if not enquiry["customer_id"]:
+                raise HTTPException(status_code=409, detail="This enquiry has no customer account linked for negotiation.")
+            if input.amount is None or not details:
+                raise HTTPException(status_code=422, detail="Enter an amount and details.")
+        event = {
+            "status": input.status, "by": "vendor" if is_vendor else "customer",
+            "at": _now().isoformat(),
+        }
+        if input.status in {"quoted", "countered"}:
+            event.update(amount=input.amount, details=details)
+        if input.status == "accepted" and current in {"quoted", "countered"}:
+            event["amount"] = history[-1]["amount"]
+        item.update(status=input.status, status_updated_at=event["at"], history=[*history, event])
+        await update("enquiries", "id", input.enquiry_id, {"items": enquiry["items"]}, conn=conn)
+    return {"ok": True, "status": input.status, "item": item}
 
 
 # ---------------- concierge (admin) ----------------

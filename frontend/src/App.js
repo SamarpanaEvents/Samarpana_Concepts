@@ -16,6 +16,7 @@ import VendorRegister from "./pages/VendorRegister";
 import Login from "./pages/Login";
 import Join from "./pages/Join";
 import Shortlists from "./pages/Shortlists";
+import MyEnquiries from "./pages/MyEnquiries";
 import VendorDashboard from "./pages/VendorDashboard";
 import VendorEdit from "./pages/VendorEdit";
 import VendorCalendar from "./pages/VendorCalendar";
@@ -91,6 +92,7 @@ const AppRoutes = () => {
       <Route path="/login" element={<Login />} />
       <Route path="/join" element={<Join />} />
       <Route path="/shortlists" element={<ProtectedRoute roles={["family"]}><Shortlists /></ProtectedRoute>} />
+      <Route path="/my-enquiries" element={<ProtectedRoute roles={["family"]}><MyEnquiries /></ProtectedRoute>} />
       <Route path="/vendor-dashboard" element={<ProtectedRoute roles={["vendor"]}><VendorDashboard /></ProtectedRoute>} />
       <Route path="/vendor-edit" element={<ProtectedRoute roles={["vendor"]}><VendorEdit /></ProtectedRoute>} />
       <Route path="/vendor-calendar" element={<ProtectedRoute roles={["vendor"]}><VendorCalendar /></ProtectedRoute>} />
