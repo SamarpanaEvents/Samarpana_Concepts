@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { formatApiError } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import GoogleSignIn from "../components/GoogleSignIn";
+import PasswordInput from "../components/PasswordInput";
 import { Eyebrow } from "../components/Reveal";
 
 export default function Join() {
@@ -43,7 +44,7 @@ export default function Join() {
             className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
           <input type="email" required placeholder="Email" data-testid="register-email" value={form.email} onChange={set("email")}
             className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
-          <input type="password" required minLength={8} placeholder="Password (min 8 characters)" data-testid="register-password" value={form.password} onChange={set("password")}
+          <PasswordInput autoComplete="new-password" required minLength={8} placeholder="Password (min 8 characters)" data-testid="register-password" value={form.password} onChange={set("password")}
             className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
           <button type="submit" disabled={busy} data-testid="register-submit"
             className="flex w-full items-center justify-center gap-2 rounded-full bg-verm px-6 py-4 text-sm font-bold uppercase tracking-widest text-ivory hover:bg-[#a82222] transition-colors disabled:opacity-60">

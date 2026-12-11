@@ -4,6 +4,7 @@ import { CheckCircle2, KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { api, formatApiError } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { Eyebrow } from "../components/Reveal";
+import PasswordInput from "../components/PasswordInput";
 
 export default function Concierge() {
   const { user, login } = useAuth();
@@ -58,7 +59,7 @@ export default function Concierge() {
           <form onSubmit={submit} data-testid="concierge-login-form" className="mt-9 space-y-4 rounded-3xl border border-gold/25 bg-white p-7 sm:p-8">
             <input type="email" required placeholder="Concierge email" data-testid="concierge-login-email" value={email} onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
-            <input type="password" required placeholder="Password" data-testid="concierge-login-password" value={password} onChange={(e) => setPassword(e.target.value)}
+            <PasswordInput autoComplete="current-password" required placeholder="Password" data-testid="concierge-login-password" value={password} onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
             <button type="submit" disabled={busy} data-testid="concierge-login-submit"
               className="flex w-full items-center justify-center gap-2 rounded-full bg-pine px-6 py-4 text-sm font-bold uppercase tracking-widest text-ivory hover:bg-ink transition-colors disabled:opacity-60">

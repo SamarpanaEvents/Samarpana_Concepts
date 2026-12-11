@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "../context/AuthContext";
 import { api, formatApiError } from "../lib/api";
+import PasswordInput from "./PasswordInput";
 
 const fieldClass = "w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold";
 
@@ -56,10 +57,10 @@ export default function PasswordRecovery({ initialEmail, token }) {
           <form onSubmit={submit} className="mt-5 space-y-4">
             {resetting ? (
               <>
-                <input aria-label="New password" placeholder="New password" type="password"
+                <PasswordInput aria-label="New password" placeholder="New password"
                   autoComplete="new-password" minLength={8} maxLength={72} required
                   value={password} onChange={(e) => setPassword(e.target.value)} className={fieldClass} />
-                <input aria-label="Confirm new password" placeholder="Confirm new password" type="password"
+                <PasswordInput aria-label="Confirm new password" placeholder="Confirm new password"
                   autoComplete="new-password" minLength={8} maxLength={72} required
                   value={confirmation} onChange={(e) => setConfirmation(e.target.value)} className={fieldClass} />
               </>
