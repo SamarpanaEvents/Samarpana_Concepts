@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, TypeAdapter, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
 from db import connection, insert, one, query, update
@@ -56,7 +56,7 @@ class VendorLeadCreate(BaseModel):
     business_name: str
     owner_name: str
     phone: str
-    email: EmailStr
+    email: Optional[str] = None
     categories: List[str] = []
     district: Optional[str] = None
     message: Optional[str] = None
@@ -89,11 +89,6 @@ class LoginIn(BaseModel):
 
 class ForgotPasswordIn(BaseModel):
     email: EmailStr
-    vendor_setup: bool = False
-
-
-class ApproveLeadIn(BaseModel):
-    email: Optional[EmailStr] = None
 
 
 class ResetPasswordIn(BaseModel):
@@ -184,7 +179,7 @@ async def auth_login(input: LoginIn, request: Request, response: Response):
     return {"user": public_user(user)}
 
 
-async def _send_password_reset(email: str, frontend_url: str, vendor_setup: bool = False) -> bool:
+async def _send_password_reset(email: str, frontend_url: str):
     token = secrets.token_urlsafe(32)
     digest = hashlib.sha256(token.encode("ascii")).hexdigest()
     reset = await one("""
@@ -192,59 +187,41 @@ async def _send_password_reset(email: str, frontend_url: str, vendor_setup: bool
             (user_id, token_digest, requested_at, expires_at)
         select user_id, %s, now(), now() + interval '30 minutes'
         from samarpana.users
-        where email = %s and (
-            (%s and role = 'vendor' and password_hash is null)
-            or (not %s and password_hash is not null)
-        )
+        where email = %s and password_hash is not null
         on conflict (user_id) do update
         set token_digest = excluded.token_digest,
             requested_at = excluded.requested_at,
             expires_at = excluded.expires_at
         where reset.requested_at <= now() - interval '2 minutes'
         returning user_id
-    """, (digest, email, vendor_setup, vendor_setup))
-    if not reset:
-        return False
-    path = "/register#setup=" if vendor_setup else "/login#reset="
-    link = f"{frontend_url}{path}{token}"
-    action = "Set password" if vendor_setup else "Reset password"
-    intro = (
-        f"<p>Your Samarpana Concepts vendor application is approved. Sign in with {escape(email)} after setting your password.</p>"
-        if vendor_setup else "<p>Use the link below to choose a new password for Samarpana Concepts.</p>"
-    )
-    sent = await send_password_reset_email(
-        to=email,
-        subject="Your Samarpana Concepts vendor account is approved" if vendor_setup else "Reset your Samarpana Concepts password",
-        html=(
-            intro
-            + f'<p><a href="{escape(link, quote=True)}">{action}</a></p>'
-            + '<p>This link expires in 30 minutes. If you did not request it, you can ignore this email.</p>'
-        ),
-    )
-    if not sent:
-        await query("delete from samarpana.password_resets where token_digest = %s", (digest,))
-    return bool(sent)
+    """, (digest, email))
+    if reset:
+        link = f"{frontend_url}/login#reset={token}"
+        sent = await send_password_reset_email(
+            to=email,
+            subject="Reset your Samarpana Concepts password",
+            html=(
+                '<p>Use the link below to choose a new password for Samarpana Concepts.</p>'
+                f'<p><a href="{escape(link, quote=True)}">Reset password</a></p>'
+                '<p>This link expires in 30 minutes. If you did not request it, you can ignore this email.</p>'
+            ),
+        )
+        if not sent:
+            await query("delete from samarpana.password_resets where token_digest = %s", (digest,))
 
 
-def _password_email_origin():
+@router.post("/auth/forgot-password", status_code=202)
+async def forgot_password(input: ForgotPasswordIn, request: Request, background: BackgroundTasks):
     frontend_url = os.environ.get("FRONTEND_URL", "").rstrip("/")
     origin = urlparse(frontend_url)
     if (origin.scheme != "https" or not origin.hostname or origin.username is not None
             or origin.path or origin.query or origin.fragment
             or not password_reset_email_configured()):
-        raise HTTPException(status_code=503, detail="Password email is currently unavailable.")
-    return frontend_url
-
-
-@router.post("/auth/forgot-password", status_code=202)
-async def forgot_password(input: ForgotPasswordIn, request: Request, background: BackgroundTasks):
-    frontend_url = _password_email_origin()
+        raise HTTPException(status_code=503, detail="Password reset email is currently unavailable.")
     identifier = f"password-reset:{request.client.host if request.client else 'unknown'}"
     await _check_lock(identifier)
     await _register_fail(identifier)
-    background.add_task(_send_password_reset, input.email.lower(), frontend_url, input.vendor_setup)
-    if input.vendor_setup:
-        return {"message": "If an approved vendor account still needs a password, we'll email a setup link."}
+    background.add_task(_send_password_reset, input.email.lower(), frontend_url)
     return {"message": "If an account with a password matches this email, we'll send a reset link."}
 
 
@@ -261,16 +238,15 @@ async def reset_password(input: ResetPasswordIn, response: Response):
             raise HTTPException(status_code=400, detail="This reset link is invalid or expired. Request a new link.")
         user_id = reset["user_id"]
         password_hash = await run_in_threadpool(hash_password, input.password)
-        user = await one("""
+        await query("""
             update samarpana.users
             set password_hash = %s, session_version = session_version + 1
             where user_id = %s
-            returning email
         """, (password_hash, user_id), conn=conn)
         await query("delete from samarpana.user_sessions where user_id = %s", (user_id,), conn=conn)
     for name in ("access_token", "refresh_token", "session_token"):
         response.delete_cookie(name, path="/", secure=True, httponly=True, samesite="none")
-    return {"ok": True, "email": user["email"]}
+    return {"ok": True}
 
 
 @router.post("/auth/logout")
@@ -590,13 +566,7 @@ async def require_admin(user=Depends(get_current_user)):
 
 @router.get("/concierge/leads")
 async def concierge_leads(admin=Depends(require_admin)):
-    docs = await query("""
-        select l.*, exists (
-            select 1 from samarpana.users u
-            where u.vendor_id = l.vendor_id and u.role = 'vendor' and u.password_hash is null
-        ) as needs_password_setup
-        from samarpana.vendor_leads l order by l.created_at desc limit 100
-    """)
+    docs = await query("select * from samarpana.vendor_leads order by created_at desc limit 100")
     return {"leads": docs}
 
 
@@ -607,17 +577,12 @@ async def concierge_enquiries(admin=Depends(require_admin)):
 
 
 @router.post("/concierge/leads/{lead_id}/approve")
-async def approve_lead(lead_id: str, input: Optional[ApproveLeadIn] = None, admin=Depends(require_admin)):
+async def approve_lead(lead_id: str, admin=Depends(require_admin)):
     lead = await one("select * from samarpana.vendor_leads where id = %s", (lead_id,))
     if not lead:
         raise HTTPException(status_code=404, detail="Lead not found")
     if lead.get("status") == "approved":
         raise HTTPException(status_code=400, detail="This lead is already approved")
-    try:
-        email = TypeAdapter(EmailStr).validate_python((input.email if input else None) or lead.get("email")).lower()
-    except ValidationError:
-        raise HTTPException(status_code=422, detail="Enter a valid vendor email before approving.")
-    frontend_url = _password_email_origin()
 
     slug = re.sub(r"[^a-z0-9]+", "-", lead["business_name"].lower()).strip("-")
     vid = f"{slug}-{uuid.uuid4().hex[:4]}"
@@ -634,9 +599,11 @@ async def approve_lead(lead_id: str, input: Optional[ApproveLeadIn] = None, admi
         "gallery": [], "about": lead.get("message") or f"{lead['business_name']} joined Samarpana through concierge approval.",
         "starting_price": 0, "packages": [], "reviews": [],
     }
+    temp_password = "Sam-" + secrets.token_urlsafe(6)
+    email = (lead.get("email") or f"{vid}@samarpana.in").lower()
     user = {
         "user_id": f"user_{uuid.uuid4().hex[:12]}", "email": email, "name": lead["owner_name"],
-        "role": "vendor", "vendor_id": vid, "password_hash": None,
+        "role": "vendor", "vendor_id": vid, "password_hash": hash_password(temp_password),
         "created_at": _now().isoformat(),
     }
     try:
@@ -650,23 +617,7 @@ async def approve_lead(lead_id: str, input: Optional[ApproveLeadIn] = None, admi
             await insert("vendors", vendor, conn=conn)
             await insert("users", user, conn=conn)
             await update("vendor_leads", "id", lead_id,
-                         {"status": "approved", "vendor_id": vid, "email": email, "approved_at": _now()}, conn=conn)
+                         {"status": "approved", "vendor_id": vid, "approved_at": _now()}, conn=conn)
     except UniqueViolation as exc:
         raise HTTPException(status_code=400, detail="Could not create the vendor account (email may already be registered)") from exc
-    sent = await _send_password_reset(email, frontend_url, vendor_setup=True)
-    return {"vendor_id": vid, "email": email, "invite_sent": sent}
-
-
-@router.post("/concierge/leads/{lead_id}/resend-invite")
-async def resend_vendor_invite(lead_id: str, admin=Depends(require_admin)):
-    vendor = await one("""
-        select u.email, u.password_hash is not null as has_password
-        from samarpana.vendor_leads l join samarpana.users u on u.vendor_id = l.vendor_id
-        where l.id = %s and l.status = 'approved' and u.role = 'vendor'
-    """, (lead_id,))
-    if not vendor:
-        raise HTTPException(status_code=404, detail="Approved vendor account not found.")
-    if vendor["has_password"]:
-        raise HTTPException(status_code=409, detail="This vendor can use Forgot password to recover access.")
-    sent = await _send_password_reset(vendor["email"], _password_email_origin(), vendor_setup=True)
-    return {"email": vendor["email"], "invite_sent": sent}
+    return {"vendor_id": vid, "email": email, "temp_password": temp_password, "login_url": f"{os.environ.get('FRONTEND_URL', APP_URL)}/login"}

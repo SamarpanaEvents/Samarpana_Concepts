@@ -10,13 +10,13 @@ import PasswordInput from "../components/PasswordInput";
 import { Eyebrow } from "../components/Reveal";
 
 export default function Login() {
-  const { hash, state } = useLocation();
-  const [email, setEmail] = useState(state?.email || "");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
   const [search] = useSearchParams();
+  const { hash } = useLocation();
   const googleError = search.get("google_error");
   const resetToken = new URLSearchParams(hash.slice(1)).get("reset");
 
