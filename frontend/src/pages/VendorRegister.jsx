@@ -1,11 +1,23 @@
 import { CITIES } from "../lib/locations";
 import { useEffect, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import PasswordRecovery from "../components/PasswordRecovery";
 import { toast } from "sonner";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { api } from "../lib/api";
 import { Reveal, Eyebrow } from "../components/Reveal";
 
 export default function VendorRegister() {
+  const { hash } = useLocation();
+  const [search] = useSearchParams();
+  const token = new URLSearchParams(hash.slice(1)).get("setup");
+  if (token || search.get("setup") === "1") {
+    return <PasswordRecovery key={token || "setup"} token={token} vendorSetup />;
+  }
+  return <VendorApplication />;
+}
+
+function VendorApplication() {
   const [cats, setCats] = useState([]);
   const [form, setForm] = useState({ business_name: "", owner_name: "", phone: "", email: "", district: CITIES[0], message: "" });
   const [picked, setPicked] = useState([]);
@@ -48,13 +60,16 @@ export default function VendorRegister() {
           </p>
         </Reveal>
 
+        <Link to="/register?setup=1" className="mt-5 block text-center text-sm font-semibold text-golddeep underline">
+          Set up an approved vendor account
+        </Link>
+
         {done ? (
           <div className="mt-12 rounded-3xl border border-gold/25 bg-white p-12 text-center" data-testid="vendor-lead-success">
             <CheckCircle2 className="mx-auto h-16 w-16 text-fern" strokeWidth={1.2} />
             <h2 className="mt-4 font-serif text-3xl font-semibold text-pine">Application received</h2>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-sage">
-              Reference <span className="font-mono text-golddeep">{done.id}</span>. Our onboarding team will
-              call you within one working day to verify your details and set up your profile.
+              Reference <span className="font-mono text-golddeep">{done.id}</span>. After approval, look for a password setup link at the email address you provided.
             </p>
           </div>
         ) : (
@@ -69,7 +84,7 @@ export default function VendorRegister() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <input required placeholder="Phone / WhatsApp" value={form.phone} onChange={set("phone")} data-testid="vendor-lead-phone"
                   className="rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
-                <input type="email" placeholder="Email (optional)" value={form.email} onChange={set("email")}
+                <input type="email" required placeholder="Email" aria-label="Vendor email" value={form.email} onChange={set("email")}
                   className="rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
               </div>
               <select value={form.district} onChange={set("district")} data-testid="vendor-lead-district"

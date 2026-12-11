@@ -7,6 +7,10 @@
     {
       "source": "/my-enquiries",
       "destination": "/index.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/index.html"
     }
   ]
 }
