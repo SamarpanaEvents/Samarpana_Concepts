@@ -174,7 +174,7 @@ export default function VendorProfile() {
                             </li>
                           ))}
                         </ul>
-                        <button data-testid="add-to-enquiry-btn" onClick={() => { addItem({ vendor_id: vendor.id, vendor_name: vendor.name, title: p.title, price: p.price, image: vendor.image, ...(demo ? { demo: true } : {}) }); setOpen(true); }}
+                        <button data-testid="add-to-enquiry-btn" onClick={() => { addItem({ vendor_id: vendor.id, vendor_name: vendor.name, title: p.title, price: p.price, image: vendor.image || (condolence ? process.env.PUBLIC_URL + "/condolence-memorial.jpg" : undefined), ...(condolence ? { condolence: true } : {}), ...(demo ? { demo: true } : {}) }); setOpen(true); }}
                           className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-xs font-bold uppercase tracking-widest text-ink hover:bg-golddeep hover:text-ivory transition-colors duration-300">
                           <ShoppingBag className="h-4 w-4" /> Add to enquiry basket
                         </button>

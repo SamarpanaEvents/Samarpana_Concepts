@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgeCheck, CalendarDays, CheckCircle2, Loader2, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
@@ -8,6 +8,9 @@ import { api, inr } from "../lib/api";
 export default function CartDrawer() {
   const { items, removeItem, open, setOpen } = useCart();
   const enquiryItems = items.filter((item) => !item.demo);
+  const previewOnly = items.length > 0 && !enquiryItems.length;
+  const { pathname } = useLocation();
+  const condolence = pathname === "/condolence" || pathname.startsWith("/condolence/") || items.some((item) => item.condolence);
   const [form, setForm] = useState({ name: "", phone: "", email: "", event_date: "", district: "", notes: "" });
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null);
@@ -15,6 +18,10 @@ export default function CartDrawer() {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const submit = async (e) => {
     e.preventDefault();
+    if (previewOnly) {
+      setDone({ preview: true, count: items.length });
+      return;
+    }
     if (!enquiryItems.length) return;
     setSending(true);
     try {
@@ -56,10 +63,12 @@ export default function CartDrawer() {
             {done ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center" data-testid="enquiry-success">
                 <CheckCircle2 className="h-16 w-16 text-fern" strokeWidth={1.2} />
-                <h4 className="font-serif text-3xl font-semibold text-pine">Enquiry sent</h4>
+                <h4 className="font-serif text-3xl font-semibold text-pine">{done.preview ? "Enquiry preview" : "Enquiry sent"}</h4>
                 <p className="text-sm leading-relaxed text-sage max-w-xs">
-                  Reference <span className="font-mono text-golddeep">{done.id}</span>.{" "}
-                  {done.tracked ? "Follow each vendor’s response in your account." : "Our concierge will reach out about confirmations."}
+                  {done.preview ? "Sample enquiry previewed. No enquiry was sent." : <>
+                    Reference <span className="font-mono text-golddeep">{done.id}</span>.{" "}
+                    {done.tracked ? "Follow each vendor's response in your account." : "Our concierge will reach out about confirmations."}
+                  </>}
                 </p>
                 {done.tracked && <Link to="/my-enquiries" onClick={close} className="text-sm font-semibold text-pine underline">View my enquiries</Link>}
                 <button onClick={close} className="mt-2 rounded-full bg-pine px-7 py-3 text-sm font-semibold text-ivory hover:bg-ink">Continue exploring</button>
@@ -94,9 +103,9 @@ export default function CartDrawer() {
                       ))}
                     </ul>
                     {enquiryItems.length !== items.length && (
-                      <p className="mt-4 text-sm text-sage">Sample services are for preview. Only live services are sent with an enquiry.</p>
+                      <p className="mt-4 text-sm text-sage">{previewOnly ? "Use fictional contact details to preview your enquiry." : "Only live services are sent with an enquiry."}</p>
                     )}
-                    {enquiryItems.length > 0 && <form onSubmit={submit} className="mt-6 space-y-3.5" data-testid="enquiry-form">
+                    <form onSubmit={submit} className="mt-6 space-y-3.5" data-testid="enquiry-form">
                       <div className="grid grid-cols-2 gap-3">
                         <input required placeholder="Full name" data-testid="enquiry-form-name" value={form.name} onChange={set("name")}
                           className="rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
@@ -108,20 +117,20 @@ export default function CartDrawer() {
                       <div className="grid grid-cols-2 gap-3">
                         <label className="relative">
                           <CalendarDays className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-golddeep" />
-                          <input type="date" value={form.event_date} onChange={set("event_date")}
+                          <input type="date" aria-label={condolence ? "Service date" : "Event date"} value={form.event_date} onChange={set("event_date")}
                             className="w-full rounded-xl border border-gold/30 bg-white py-3 pl-11 pr-3 text-sm outline-none focus:border-gold" />
                         </label>
-                        <input placeholder="Area / venue" value={form.district} onChange={set("district")}
+                        <input placeholder={condolence ? "Area / service location" : "Area / venue"} value={form.district} onChange={set("district")}
                           className="rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
                       </div>
-                      <textarea placeholder="Notes — guest count, muhurtham time, preferences…" rows={3} value={form.notes} onChange={set("notes")}
+                      <textarea placeholder={condolence ? "Notes on arrangements, timing or family customs" : "Notes — guest count, muhurtham time, preferences…"} rows={3} value={form.notes} onChange={set("notes")}
                         className="w-full rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
                       <button type="submit" disabled={sending} data-testid="enquiry-form-submit"
                         className="flex w-full items-center justify-center gap-2 rounded-full bg-verm px-6 py-4 text-sm font-bold uppercase tracking-widest text-ivory hover:bg-[#a82222] transition-colors disabled:opacity-60">
-                        {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : `Send enquiry (${enquiryItems.length})`}
+                        {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : previewOnly ? `Preview enquiry (${items.length})` : `Send enquiry (${enquiryItems.length})`}
                       </button>
-                      <p className="text-center text-[11px] text-sage">Free to use · No hidden markups · Concierge follows up within hours</p>
-                    </form>}
+                      {!previewOnly && <p className="text-center text-[11px] text-sage">Free to use · No hidden markups · Concierge follows up within hours</p>}
+                    </form>
                   </>
                 )}
               </div>
