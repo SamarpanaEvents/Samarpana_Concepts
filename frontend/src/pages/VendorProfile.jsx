@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams, useMatch } from "react-router-dom";
+import { Link, useParams, useMatch, useSearchParams } from "react-router-dom";
+import { getCondolenceExample } from "../lib/condolenceExamples";
 import { categoryName, isService, isTradition } from "../lib/condolence";
 import { toast } from "sonner";
 import { BadgeCheck, CalendarDays, CheckCircle2, Loader2, MapPin, ShoppingBag, Star, XCircle } from "lucide-react";
@@ -11,6 +12,8 @@ import { Reveal, Eyebrow } from "../components/Reveal";
 export default function VendorProfile() {
   const condolence = useMatch("/condolence/vendor/:id");
   const { id } = useParams();
+  const [params] = useSearchParams();
+  const demo = Boolean(condolence) && params.get("demo") === "1";
   const [vendor, setVendor] = useState(null);
   const [missing, setMissing] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", event_date: "", notes: "" });
@@ -23,15 +26,27 @@ export default function VendorProfile() {
   const [blockedDates, setBlockedDates] = useState([]);
 
   useEffect(() => {
-    setVendor(null); setMissing(false); setSent(false); window.scrollTo(0, 0);
-    api.get(`/vendors/${id}`).then((r) => setVendor(r.data)).catch(() => setMissing(true));
-    api.get(`/vendors/${id}/availability`).then((r) => setBlockedDates(r.data.blocked_dates || [])).catch(() => {});
-  }, [id]);
+    setVendor(null); setMissing(false); setSent(false); setOffer(""); setBlockedDates([]);
+    setForm({ name: "", phone: "", event_date: "", notes: "" });
+    if (demo) {
+      const example = getCondolenceExample(id);
+      setVendor(example);
+      setMissing(!example);
+      return;
+    }
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    api.get(`/vendors/${id}`, options).then((r) => setVendor(r.data)).catch(() => {
+      if (!controller.signal.aborted) setMissing(true);
+    });
+    api.get(`/vendors/${id}/availability`, options).then((r) => setBlockedDates(r.data.blocked_dates || [])).catch(() => {});
+    return () => controller.abort();
+  }, [id, demo]);
 
   if (missing) return (
     <main className="py-32 text-center">
       <p className="font-serif text-3xl text-pine">This vendor profile has moved</p>
-      <a href={condolence ? "/condolence" : "/services/all"} className="mt-4 inline-block rounded-full bg-pine px-7 py-3 text-sm font-semibold text-ivory">Browse all vendors</a>
+      <a href={demo ? "/condolence?demo=1" : condolence ? "/condolence" : "/services/all"} className="mt-4 inline-block rounded-full bg-pine px-7 py-3 text-sm font-semibold text-ivory">Browse all vendors</a>
     </main>
   );
   if (!vendor) return <main className="py-32 text-center text-sage">Loading profile…</main>;
@@ -40,6 +55,10 @@ export default function VendorProfile() {
 
   const quickEnquiry = async (e) => {
     e.preventDefault();
+    if (demo) {
+      setSent({ demo: true, notes: form.notes, offer });
+      return;
+    }
     setSending(true);
     try {
       const { data } = await api.post("/enquiries", {
@@ -62,13 +81,13 @@ export default function VendorProfile() {
 
   return (
     <main className="pb-24">
-      {condolence && <Link to="/condolence" className="block px-5 py-4 text-sm text-pine">← All condolence services</Link>}
-      <section className={condolence ? "relative min-h-[260px] overflow-hidden bg-pine" : "relative h-[46vh] min-h-[340px] overflow-hidden"}>
-        {!condolence && <img src={vendor.image} alt={vendor.name} className="h-full w-full object-cover" />}
+      {condolence && <Link to={demo ? "/condolence?demo=1" : "/condolence"} className="block px-5 py-4 text-sm text-pine">← All condolence services</Link>}
+      <section className="relative h-[46vh] min-h-[340px] overflow-hidden bg-pine">
+        <img src={condolence ? vendor.image || process.env.PUBLIC_URL + "/condolence-memorial.jpg" : vendor.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/20" />
         <div className="absolute bottom-0 left-0 right-0">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 pb-10">
-            <Eyebrow light>{condolence ? "Condolence services" : vendor.categories?.filter((id) => !isTradition(id)).map(categoryName).join(" · ").replaceAll("-", " ")}</Eyebrow>
+            <Eyebrow light>{demo ? "Sample Condolence provider" : condolence ? "Condolence services" : vendor.categories?.filter((id) => !isTradition(id)).map(categoryName).join(" · ").replaceAll("-", " ")}</Eyebrow>
             <h1 className="mt-3 font-serif text-4xl sm:text-6xl font-medium tracking-tight text-ivory flex flex-wrap items-center gap-3" data-testid="vendor-profile-name">
               {vendor.name}
               {vendor.verified && <BadgeCheck className="h-8 w-8 text-gold" />}
@@ -83,7 +102,7 @@ export default function VendorProfile() {
           <p>{vendor.categories.filter(isService).map(categoryName).join(" · ")}</p>
           {vendor.categories.some(isTradition) && <p className="mt-2 break-words">Traditions supported — {vendor.categories.filter(isTradition).map(categoryName).join(", ")}</p>}
         </div>}
-        <div className="-mt-8 grid gap-4 sm:grid-cols-4">
+        {!demo && <div className="-mt-8 grid gap-4 sm:grid-cols-4">
           {[
             [vendor.rating > 0 ? `${vendor.rating.toFixed(1)} ★` : "New", `${vendor.reviews_count} reviews`],
             [`${vendor.years} yrs`, "in the craft"],
@@ -97,7 +116,7 @@ export default function VendorProfile() {
               </div>
             </Reveal>
           ))}
-        </div>
+        </div>}
 
         <div className="mt-14 grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
@@ -105,6 +124,7 @@ export default function VendorProfile() {
               <h2 className="font-serif text-3xl font-semibold text-pine">About</h2>
               <p className="mt-4 text-[15px] leading-relaxed text-body/85">{vendor.about}</p>
             </Reveal>
+            {vendor.gallery?.length > 0 && <>
             <Reveal delay={0.08}>
               <h2 className="mt-12 font-serif text-3xl font-semibold text-pine">Gallery</h2>
             </Reveal>
@@ -117,7 +137,8 @@ export default function VendorProfile() {
                 </Reveal>
               ))}
             </div>
-            <Reveal delay={0.05}>
+            </>}
+            {vendor.reviews?.length > 0 && <Reveal delay={0.05}>
               <h2 className="mt-12 font-serif text-3xl font-semibold text-pine">What families say</h2>
               <div className="mt-6 space-y-4">
                 {(vendor.reviews || []).map((r, i) => (
@@ -130,7 +151,7 @@ export default function VendorProfile() {
                   </div>
                 ))}
               </div>
-            </Reveal>
+            </Reveal>}
           </div>
 
           <div className="lg:col-span-5">
@@ -138,12 +159,13 @@ export default function VendorProfile() {
               <Reveal>
                 <div className="rounded-3xl bg-pine p-7 text-ivory">
                   <h3 className="font-serif text-2xl font-semibold">Packages</h3>
+                  {!vendor.packages?.length && <p className="mt-3 text-sm text-ivory/80">Send an enquiry for service details and pricing.</p>}
                   <div className="mt-5 space-y-4">
                     {(vendor.packages || []).map((p) => (
                       <div key={p.id} className="rounded-2xl border border-ivory/15 bg-ivory/5 p-5">
                         <div className="flex items-start justify-between gap-3">
                           <h4 className="font-serif text-lg font-semibold text-gold">{p.title}</h4>
-                          <p className="shrink-0 text-sm font-bold">{inr(p.price)}</p>
+                          <p className="shrink-0 text-sm font-bold">{demo && !p.price ? "Custom quote" : inr(p.price)}</p>
                         </div>
                         <ul className="mt-3 space-y-1.5">
                           {p.features.map((f) => (
@@ -152,21 +174,22 @@ export default function VendorProfile() {
                             </li>
                           ))}
                         </ul>
-                        <button data-testid="add-to-enquiry-btn" onClick={() => { addItem({ vendor_id: vendor.id, vendor_name: vendor.name, title: p.title, price: p.price, image: vendor.image }); setOpen(true); }}
+                        <button data-testid="add-to-enquiry-btn" onClick={() => { addItem({ vendor_id: vendor.id, vendor_name: vendor.name, title: p.title, price: p.price, image: vendor.image, ...(demo ? { demo: true } : {}) }); setOpen(true); }}
                           className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-xs font-bold uppercase tracking-widest text-ink hover:bg-golddeep hover:text-ivory transition-colors duration-300">
                           <ShoppingBag className="h-4 w-4" /> Add to enquiry basket
                         </button>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-5 flex items-center gap-2 text-[11px] text-ivory/50"><MapPin className="h-3.5 w-3.5 text-gold" /> {vendor.district} · pincode {vendor.pincode}</p>
+                  <p className="mt-5 flex items-center gap-2 text-[11px] text-ivory/50"><MapPin className="h-3.5 w-3.5 text-gold" /> {vendor.district}{vendor.pincode && ` · pincode ${vendor.pincode}`}</p>
                 </div>
               </Reveal>
 
               <Reveal delay={0.08}>
                 <div className="rounded-3xl border border-gold/25 bg-white p-7">
                   <h3 className="font-serif text-2xl font-semibold text-pine">{condolence ? "Request a custom service" : "Quick enquiry"}</h3>
-                  {condolence && !user && !sent && (
+                  {demo && <p className="mt-2 text-sm text-sage">Sample enquiry preview. Use fictional contact details.</p>}
+                  {condolence && !demo && !user && !sent && (
                     <p className="mt-2 text-sm">
                       <Link to="/login" className="underline">Sign in as a customer</Link> before sending to receive and respond to quotes in My Enquiries.
                     </p>
@@ -174,7 +197,14 @@ export default function VendorProfile() {
                   {sent ? (
                     <div className="py-8 text-center" data-testid="vendor-quick-enquiry-success">
                       <CheckCircle2 className="mx-auto h-14 w-14 text-fern" strokeWidth={1.2} />
-                      {sent.tracked ? (
+                      {sent.demo ? (
+                        <div className="mt-3 space-y-2 text-sm text-pine">
+                          <p className="font-semibold">Enquiry preview</p>
+                          <p className="whitespace-pre-wrap break-words">{sent.notes}</p>
+                          {sent.offer && <p>Sample offer {inr(Number(sent.offer))}</p>}
+                          <button type="button" onClick={() => setSent(false)} className="underline">Edit preview</button>
+                        </div>
+                      ) : sent.tracked ? (
                         <Link to="/my-enquiries" className="mt-3 inline-block text-sm font-semibold text-pine underline">View my enquiries</Link>
                       ) : (
                         <p className="mt-3 text-sm text-sage">Sent! Our concierge will reach out about the vendor’s response.</p>
@@ -198,7 +228,7 @@ export default function VendorProfile() {
                       )}
                       <textarea aria-label="Request details" required={Boolean(condolence)} placeholder={condolence ? "Which arrangements do you need?" : "Tell them about your event…"} rows={3} value={form.notes} onChange={set("notes")}
                         className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3 text-sm outline-none focus:border-gold" />
-                      {condolence && user?.role === "family" && (
+                      {condolence && (demo || user?.role === "family") && (
                         <label className="block text-sm font-semibold text-pine">
                           Your offer in ₹ (optional)
                           <input type="number" min="1" max="1000000000" step="1" value={offer} onChange={(event) => setOffer(event.target.value)}
@@ -207,7 +237,7 @@ export default function VendorProfile() {
                       )}
                       <button type="submit" disabled={sending} data-testid="vendor-enquiry-submit"
                         className="flex w-full items-center justify-center gap-2 rounded-full bg-verm px-6 py-3.5 text-sm font-bold uppercase tracking-widest text-ivory hover:bg-[#a82222] transition-colors disabled:opacity-60">
-                        {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send enquiry"}
+                        {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : demo ? "Preview enquiry" : "Send enquiry"}
                       </button>
                     </form>
                   )}
