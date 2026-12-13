@@ -48,6 +48,12 @@ yarn start
 
 Open [the local frontend](http://localhost:3000). Run `yarn build` from `frontend` to check the production build.
 
+## Test Condolence enquiries and quotes
+
+For an end-to-end Condolence demo, point the backend at a development database and set `SAMARPANA_SEED_SAMPLE_DATA=true` and `SAMARPANA_DEMO_VENDOR_PASSWORD` to a private test password before startup. This adds the demo providers even if the database already has celebration vendors. The password is used when creating the demo accounts for the first time.
+
+Sign in as a customer and send an enquiry from a demo provider's profile or from the enquiry basket. In a separate browser session, sign in as `demo-condolence-coffins@example.com` with the test password to send a quote for the Coffin Box Supplier. For the other listings, use the provider ID from the profile URL followed by `@example.com`. The customer can accept, decline, or counter the quote under **My Enquiries**.
+
 ## Configure sign-in and password recovery
 
 - Google sign-in uses `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, and `FRONTEND_URL` in the backend. Register the exact callback URL ending in `/api/auth/google/callback` with Google.

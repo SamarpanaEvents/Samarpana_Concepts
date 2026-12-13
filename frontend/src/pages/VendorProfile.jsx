@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { BadgeCheck, CalendarDays, CheckCircle2, Loader2, MapPin, ShoppingBag, Star, XCircle } from "lucide-react";
 import { api, inr } from "../lib/api";
 import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
 import { Reveal, Eyebrow } from "../components/Reveal";
 
 export default function VendorProfile() {
@@ -16,6 +17,7 @@ export default function VendorProfile() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const { addItem, setOpen } = useCart();
+  const { user } = useAuth();
 
   const [blockedDates, setBlockedDates] = useState([]);
 
@@ -158,6 +160,11 @@ export default function VendorProfile() {
               <Reveal delay={0.08}>
                 <div className="rounded-3xl border border-gold/25 bg-white p-7">
                   <h3 className="font-serif text-2xl font-semibold text-pine">Quick enquiry</h3>
+                  {condolence && !user && !sent && (
+                    <p className="mt-2 text-sm">
+                      <Link to="/login" className="underline">Sign in as a customer</Link> before sending to receive and respond to quotes in My Enquiries.
+                    </p>
+                  )}
                   {sent ? (
                     <div className="py-8 text-center" data-testid="vendor-quick-enquiry-success">
                       <CheckCircle2 className="mx-auto h-14 w-14 text-fern" strokeWidth={1.2} />

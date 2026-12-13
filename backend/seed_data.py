@@ -1,3 +1,6 @@
+from locations import CITY_PINCODES
+
+
 SAMPLE_CATEGORIES = [
     {"id": "photographers", "title": "Photographers", "kannada": "ಛಾಯಾಗ್ರಾಹಕರು", "count": "56 Studios", "icon": "Camera", "tag": "Candid & Cinema",
      "image": "https://images.unsplash.com/photo-1549981832-2ba2ee913334?w=1200&q=80&auto=format&fit=crop",
@@ -176,3 +179,41 @@ def build_vendors():
             ],
         })
     return vendors
+
+
+def build_condolence_vendors():
+    listings = [
+        ("coordination", "Funeral Coordination Team", "Jayanagar",
+         ["planning", "transport", "preservation", "cremation"], [],
+         "Funeral coordination and transport", 4500),
+        ("rituals", "Ritual Support Team", "Banashankari",
+         ["rites", "supplies", "ashes", "remembrance"], ["Kannada Brahmin", "Tamil Brahmin"],
+         "Ritual coordination", 3500),
+        ("burial", "Burial Arrangements Team", "Kengeri",
+         ["preparation", "burial", "rites"], ["Lingayat"],
+         "Burial arrangements", 4000),
+        ("memorial", "Remembrance Services", "Yeshwantpura",
+         ["memorial", "meals", "flowers"], ["Jain", "Catholic"],
+         "Memorial gathering support", 5000),
+        ("coffins", "Coffin Box Supplier", "Richmond",
+         ["coffins"], [], "Standard coffin box", 4500),
+        ("janazah", "Janazah Arrangements Team", "Electronic City",
+         ["preparation", "transport", "burial", "rites"], ["Muslim", "Janazah"],
+         "Janazah coordination", 3500),
+    ]
+    return [
+        {
+            "id": f"demo-condolence-{slug}",
+            "name": f"{name} (Demo)",
+            "district": district,
+            "pincode": CITY_PINCODES[district],
+            "categories": [*[f"care:{service}" for service in services],
+                           *[f"tradition:{tradition}" for tradition in traditions]],
+            "tagline": "Sample provider for testing enquiries and quotes.",
+            "about": "This fictional listing is for testing the booking workflow.",
+            "image": "/condolence-memorial.jpg",
+            "starting_price": price,
+            "packages": [{"id": f"demo-{slug}-package", "title": package, "price": price, "features": []}],
+        }
+        for slug, name, district, services, traditions, package, price in listings
+    ]
