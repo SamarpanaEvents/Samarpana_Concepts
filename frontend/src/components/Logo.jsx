@@ -6,9 +6,9 @@ export const LogoMark = ({ className = "w-9 h-9" }) => (
   </svg>
 );
 
-export default function Logo({ light = false }) {
+export default function Logo({ light = false, home = "/" }) {
   return (
-    <a href="/" data-testid="header-brand-logo" className="flex items-center gap-3 group">
+    <a href={home} data-testid="header-brand-logo" className="flex items-center gap-3 group">
       <span className={light ? "text-gold" : "text-gold"}>
         <LogoMark className="w-9 h-9 transition-transform duration-500 group-hover:rotate-[18deg]" />
       </span>

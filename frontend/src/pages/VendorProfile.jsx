@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useMatch } from "react-router-dom";
+import { categoryName, isService, isTradition } from "../lib/condolence";
 import { toast } from "sonner";
 import { BadgeCheck, CalendarDays, CheckCircle2, Loader2, MapPin, ShoppingBag, Star, XCircle } from "lucide-react";
 import { api, inr } from "../lib/api";
@@ -7,6 +8,7 @@ import { useCart } from "../context/CartContext";
 import { Reveal, Eyebrow } from "../components/Reveal";
 
 export default function VendorProfile() {
+  const condolence = useMatch("/condolence/vendor/:id");
   const { id } = useParams();
   const [vendor, setVendor] = useState(null);
   const [missing, setMissing] = useState(false);
@@ -26,7 +28,7 @@ export default function VendorProfile() {
   if (missing) return (
     <main className="py-32 text-center">
       <p className="font-serif text-3xl text-pine">This vendor profile has moved</p>
-      <a href="/services/all" className="mt-4 inline-block rounded-full bg-pine px-7 py-3 text-sm font-semibold text-ivory">Browse all vendors</a>
+      <a href={condolence ? "/condolence" : "/services/all"} className="mt-4 inline-block rounded-full bg-pine px-7 py-3 text-sm font-semibold text-ivory">Browse all vendors</a>
     </main>
   );
   if (!vendor) return <main className="py-32 text-center text-sage">Loading profile…</main>;
@@ -39,7 +41,7 @@ export default function VendorProfile() {
     try {
       const { data } = await api.post("/enquiries", {
         ...form, district: vendor.district,
-        items: [{ vendor_id: vendor.id, vendor_name: vendor.name, title: "Direct enquiry", price: vendor.starting_price }],
+        items: [{ vendor_id: vendor.id, vendor_name: vendor.name, title: condolence ? "Condolence enquiry" : "Direct enquiry", price: vendor.starting_price }],
       });
       setSent(data);
       toast.success("Enquiry sent");
@@ -52,12 +54,13 @@ export default function VendorProfile() {
 
   return (
     <main className="pb-24">
-      <section className="relative h-[46vh] min-h-[340px] overflow-hidden">
-        <img src={vendor.image} alt={vendor.name} className="h-full w-full object-cover" />
+      {condolence && <Link to="/condolence" className="block px-5 py-4 text-sm text-pine">← All condolence services</Link>}
+      <section className={condolence ? "relative min-h-[260px] overflow-hidden bg-pine" : "relative h-[46vh] min-h-[340px] overflow-hidden"}>
+        {!condolence && <img src={vendor.image} alt={vendor.name} className="h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/20" />
         <div className="absolute bottom-0 left-0 right-0">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 pb-10">
-            <Eyebrow light>{vendor.categories?.length ? vendor.categories.join(" · ").replaceAll("-", " ") : "Verified vendor"}</Eyebrow>
+            <Eyebrow light>{condolence ? "Condolence services" : vendor.categories?.filter((id) => !isTradition(id)).map(categoryName).join(" · ").replaceAll("-", " ")}</Eyebrow>
             <h1 className="mt-3 font-serif text-4xl sm:text-6xl font-medium tracking-tight text-ivory flex flex-wrap items-center gap-3" data-testid="vendor-profile-name">
               {vendor.name}
               {vendor.verified && <BadgeCheck className="h-8 w-8 text-gold" />}
@@ -68,6 +71,10 @@ export default function VendorProfile() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
+        {condolence && <div className="pb-16 pt-8 text-pine">
+          <p>{vendor.categories.filter(isService).map(categoryName).join(" · ")}</p>
+          {vendor.categories.some(isTradition) && <p className="mt-2 break-words">Traditions supported — {vendor.categories.filter(isTradition).map(categoryName).join(", ")}</p>}
+        </div>}
         <div className="-mt-8 grid gap-4 sm:grid-cols-4">
           {[
             [vendor.rating > 0 ? `${vendor.rating.toFixed(1)} ★` : "New", `${vendor.reviews_count} reviews`],
@@ -176,7 +183,7 @@ export default function VendorProfile() {
                           <XCircle className="h-4 w-4 shrink-0" /> This date is already booked for {vendor.name} — please pick another.
                         </p>
                       )}
-                      <textarea placeholder="Tell them about your event…" rows={3} value={form.notes} onChange={set("notes")}
+                      <textarea placeholder={condolence ? "Which arrangements do you need?" : "Tell them about your event…"} rows={3} value={form.notes} onChange={set("notes")}
                         className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3 text-sm outline-none focus:border-gold" />
                       <button type="submit" disabled={sending} data-testid="vendor-enquiry-submit"
                         className="flex w-full items-center justify-center gap-2 rounded-full bg-verm px-6 py-3.5 text-sm font-bold uppercase tracking-widest text-ivory hover:bg-[#a82222] transition-colors disabled:opacity-60">

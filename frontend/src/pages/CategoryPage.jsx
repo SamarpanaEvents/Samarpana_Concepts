@@ -21,7 +21,7 @@ export default function CategoryPage() {
 
   useEffect(() => {
     setVendors(null);
-    const query = {};
+    const query = { condolence: false };
     if (slug !== "all") query.category = slug;
     if (district !== "All Karnataka") query.district = district;
     if (q) query.q = q;

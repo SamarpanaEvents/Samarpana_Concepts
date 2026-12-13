@@ -1,3 +1,7 @@
+import CondolenceFields from "../components/CondolenceFields";
+import VendorModes from "../components/VendorModes";
+import { loadCelebrationCategories } from "../lib/celebrationCategories";
+import { selectedVendorCategories } from "../lib/condolence";
 import { CITIES } from "../lib/locations";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -6,14 +10,16 @@ import { api } from "../lib/api";
 import { Reveal, Eyebrow } from "../components/Reveal";
 
 export default function VendorRegister() {
-  const [cats, setCats] = useState([]);
+  const [cats, setCats] = useState(null);
   const [form, setForm] = useState({ business_name: "", owner_name: "", phone: "", email: "", district: CITIES[0], message: "" });
+  const [traditions, setTraditions] = useState("");
   const [picked, setPicked] = useState([]);
+  const [modes, setModes] = useState({ celebrations: false, condolence: false });
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null);
 
   useEffect(() => {
-    api.get("/categories").then((r) => setCats(r.data)).catch(() => {});
+    loadCelebrationCategories().then(setCats);
     window.scrollTo(0, 0);
   }, []);
 
@@ -22,9 +28,16 @@ export default function VendorRegister() {
 
   const submit = async (e) => {
     e.preventDefault();
+    let categories;
+    try {
+      categories = selectedVendorCategories(picked, modes, traditions);
+    } catch (error) {
+      toast.error(error.message);
+      return;
+    }
     setSending(true);
     try {
-      const res = await api.post("/vendor-leads", { ...form, categories: picked });
+      const res = await api.post("/vendor-leads", { ...form, categories });
       setDone(res.data);
       toast.success("Application received — welcome aboard!");
     } catch {
@@ -43,7 +56,7 @@ export default function VendorRegister() {
             List your business <em className="italic text-golddeep">free</em>
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-sm sm:text-base leading-relaxed text-sage">
-            Reach thousands of families planning weddings and celebrations across Karnataka.
+            Support families across Karnataka with celebrations, funerals and remembrance services.
             Our concierge sends you qualified enquiries — no listing fee, no hidden commission.
           </p>
         </Reveal>
@@ -76,17 +89,20 @@ export default function VendorRegister() {
                 className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold">
                 {CITIES.map((d) => <option key={d}>{d}</option>)}
               </select>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-sage">Your categories</p>
+              <VendorModes modes={modes} setModes={setModes} />
+              {modes.celebrations && <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-sage">Celebrations categories</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {cats.map((c) => (
+                  {!cats && <p role="status" className="text-sm text-sage">Loading categories…</p>}
+                  {cats?.map((c) => (
                     <button key={c.id} type="button" data-testid={`vendor-lead-category-${c.id}`} onClick={() => toggleCat(c.id)}
                       className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-300 ${picked.includes(c.id) ? "border-pine bg-pine text-ivory" : "border-gold/30 bg-ivory text-pine hover:border-gold"}`}>
                       {c.title}
                     </button>
                   ))}
                 </div>
-              </div>
+              </div>}
+              {modes.condolence && <CondolenceFields categories={picked} toggle={toggleCat} traditions={traditions} setTraditions={setTraditions} />}
               <textarea placeholder="Tell us about your work (optional)" rows={3} value={form.message} onChange={set("message")}
                 className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3.5 text-sm outline-none focus:border-gold" />
               <button type="submit" disabled={sending} data-testid="vendor-lead-form-submit"

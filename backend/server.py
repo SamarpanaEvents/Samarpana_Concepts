@@ -141,9 +141,26 @@ async def get_vendors(
     q: Optional[str] = None,
     featured: Optional[bool] = None,
     limit: int = Query(60, ge=1, le=200),
+    condolence: Optional[bool] = None,
+    tradition: Optional[str] = None,
 ):
     filters = []
     params = []
+    if condolence:
+        filters.append("exists (select 1 from unnest(categories) tag where starts_with(tag, 'care:'))")
+        if tradition and tradition.strip():
+            filters.append(
+                "exists (select 1 from unnest(categories) tag where starts_with(tag, 'tradition:') "
+                "and strpos(lower(substr(tag, 11)), lower(%s)) > 0)"
+            )
+            params.append(tradition.strip())
+    elif condolence is False:
+        # Keep legacy uncategorized listings and vendors serving both occasions.
+        filters.append(
+            "(not exists (select 1 from unnest(categories) tag where starts_with(tag, 'care:')) "
+            "or exists (select 1 from unnest(categories) tag "
+            "where not starts_with(tag, 'care:') and not starts_with(tag, 'tradition:')))"
+        )
     if category and category not in ("all", "all-categories"):
         filters.append("%s = any(categories)")
         params.append(category)
