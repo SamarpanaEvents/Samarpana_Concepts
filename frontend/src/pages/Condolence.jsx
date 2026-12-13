@@ -23,16 +23,18 @@ export default function Condolence() {
   const [tradition, setTradition] = useState("");
   const [vendors, setVendors] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [directoryEmpty, setDirectoryEmpty] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [searchParams] = useSearchParams();
   const demoPreview = searchParams.get("demo") === "1";
-  const showExamples = demoPreview || (process.env.NODE_ENV === "development" && failed);
+  const showExamples = demoPreview || failed || directoryEmpty;
   const visibleProviders = showExamples ? filterCondolenceExamples(category, district, tradition) : vendors;
 
   useEffect(() => {
     if (demoPreview) return;
     const controller = new AbortController();
     setFailed(false);
+    setDirectoryEmpty(false);
     setVendors(null);
     const timer = setTimeout(async () => {
       try {
@@ -41,7 +43,20 @@ export default function Condolence() {
           signal: controller.signal,
           timeout: 5000,
         });
-        if (!controller.signal.aborted) setVendors(data.filter((v) => v.categories.some(isService)));
+        const matches = data.filter((v) => v.categories.some(isService));
+        let empty = matches.length === 0;
+        if (empty && (category || district || tradition.trim())) {
+          const { data: directory } = await api.get("/vendors", {
+            params: { condolence: true, limit: 200 },
+            signal: controller.signal,
+            timeout: 5000,
+          });
+          empty = !directory.some((vendor) => vendor.categories.some(isService));
+        }
+        if (!controller.signal.aborted) {
+          setDirectoryEmpty(empty);
+          setVendors(matches);
+        }
       } catch {
         if (!controller.signal.aborted) setFailed(true);
       }
@@ -120,18 +135,21 @@ export default function Condolence() {
       <div role="status" className="mt-4 text-sm text-sage">
         {demoPreview && <p>Showing fictional sample listings. <Link to="/condolence" className="underline">Back to live providers</Link></p>}
         {!demoPreview && failed && <p>
-          {showExamples ? "The provider directory is offline. Showing fictional sample listings for local testing." : "Could not load providers."}{" "}
+          The provider directory is offline. Showing sample vendors.{" "}
           <button className="underline" onClick={() => setAttempt((previous) => previous + 1)}>Try again</button>
         </p>}
-        {!failed && !visibleProviders && <p>Finding providers.</p>}
+        {!demoPreview && directoryEmpty && <p>Showing sample vendors until live providers are available.</p>}
+        {!visibleProviders && <p>Finding providers.</p>}
         {visibleProviders?.length === 0 && <p>
           {category || district || tradition ? "No matching providers. Try a broader search or clear the filters."
             : "No condolence providers have listed their services yet."}
         </p>}
-        {!showExamples && (failed || visibleProviders?.length === 0) && (
-          <Link to="/condolence?demo=1" className="mt-2 inline-block underline">Preview sample vendors</Link>
-        )}
       </div>
+      {!visibleProviders && (
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+          {Array.from({ length: 3 }, (_, index) => <div key={index} className="h-96 animate-pulse rounded-3xl bg-sand/70" />)}
+        </div>
+      )}
       {visibleProviders?.length > 0 && (
         <>
           <p className="mt-4 text-xs font-bold uppercase tracking-widest text-sage">{visibleProviders.length} providers found</p>
