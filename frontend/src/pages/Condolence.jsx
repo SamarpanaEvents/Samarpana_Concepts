@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, MapPin, Search } from "lucide-react";
-import { api } from "../lib/api";
+import { api, inr } from "../lib/api";
 import { categoryName, isService, isTradition, services } from "../lib/condolence";
 import { filterCondolenceExamples } from "../lib/condolenceExamples";
 import { CITIES } from "../lib/locations";
@@ -135,6 +135,9 @@ export default function Condolence() {
           <article key={vendor.id} className="rounded-2xl border border-pine/15 bg-white p-6">
             <h3 className="font-serif text-2xl">{vendor.name}</h3>
             <p className="my-3 flex items-center gap-1 text-sm text-sage"><MapPin size={15} />{vendor.district}</p>
+            <p className="mb-2 text-sm font-semibold">
+              {vendor.starting_price > 0 ? `${showExamples ? "Sample price from" : "From"} ${inr(vendor.starting_price)}` : "Price on request"}
+            </p>
             <p>{vendor.categories.filter(isService).map(categoryName).join(" · ")}</p>
             {vendor.categories.some(isTradition) && <p className="mt-3 break-words text-sm text-sage">
               Traditions supported — {vendor.categories.filter(isTradition).map(categoryName).join(", ")}
