@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, MapPin, Search } from "lucide-react";
 import { api } from "../lib/api";
 import { categoryName, isService, isTradition, services } from "../lib/condolence";
@@ -23,10 +23,13 @@ export default function Condolence() {
   const [vendors, setVendors] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const showExamples = process.env.NODE_ENV === "development" && failed;
+  const [searchParams] = useSearchParams();
+  const demoPreview = searchParams.get("demo") === "1";
+  const showExamples = demoPreview || (process.env.NODE_ENV === "development" && failed);
   const visibleProviders = showExamples ? filterCondolenceExamples(category, district, tradition) : vendors;
 
   useEffect(() => {
+    if (demoPreview) return;
     const controller = new AbortController();
     setFailed(false);
     setVendors(null);
@@ -46,7 +49,7 @@ export default function Condolence() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [category, district, tradition, attempt]);
+  }, [category, district, tradition, attempt, demoPreview]);
 
   const providerHeading = useRef(null);
   const scrollToProviders = () => providerHeading.current?.focus();
@@ -113,7 +116,8 @@ export default function Condolence() {
         )}
       </div>
       <div role="status" className="mt-4 text-sm text-sage">
-        {failed && <p>
+        {demoPreview && <p>Showing fictional sample listings. <Link to="/condolence" className="underline">Back to live providers</Link></p>}
+        {!demoPreview && failed && <p>
           {showExamples ? "The provider directory is offline. Showing fictional sample listings for local testing." : "Could not load providers."}{" "}
           <button className="underline" onClick={() => setAttempt((previous) => previous + 1)}>Try again</button>
         </p>}
@@ -122,6 +126,9 @@ export default function Condolence() {
           {category || district || tradition ? "No matching providers. Try a broader search or clear the filters."
             : "No condolence providers have listed their services yet."}
         </p>}
+        {!showExamples && (failed || visibleProviders?.length === 0) && (
+          <Link to="/condolence?demo=1" className="mt-2 inline-block underline">Preview sample vendors</Link>
+        )}
       </div>
       <div className="grid gap-5 md:grid-cols-2">
         {visibleProviders?.map((vendor) => (
