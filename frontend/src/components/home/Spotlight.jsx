@@ -9,7 +9,7 @@ export default function Spotlight({ cats }) {
   const [vendors, setVendors] = useState([]);
 
   useEffect(() => {
-    api.get("/vendors", { params: { featured: true, limit: 8 } })
+    api.get("/vendors", { params: { condolence: false, featured: true, limit: 8 } })
       .then((r) => setVendors(r.data))
       .catch(() => setVendors([]));
   }, []);

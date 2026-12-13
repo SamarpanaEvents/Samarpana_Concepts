@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { BadgeCheck, MapPin, Star, ArrowUpRight } from "lucide-react";
 import { inr } from "../lib/api";
+import { categoryName, isTradition } from "../lib/condolence";
 import FavButton from "./FavButton";
 
 export default function VendorCard({ vendor, cats = {}, delay = 0 }) {
@@ -25,9 +26,9 @@ export default function VendorCard({ vendor, cats = {}, delay = 0 }) {
             <span className="absolute right-4 top-4 rounded-full bg-goldsoft px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-golddeep">New</span>
           )}
           <div className="absolute bottom-4 left-4 flex flex-wrap gap-1.5 pr-16">
-            {(vendor.categories || []).slice(0, 2).map((c) => (
+            {(vendor.categories || []).filter((id) => !isTradition(id)).slice(0, 2).map((c) => (
               <span key={c} className="rounded-full bg-ivory/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-pine backdrop-blur">
-                {cats[c] || c}
+                {cats[c] || categoryName(c)}
               </span>
             ))}
           </div>
