@@ -7,7 +7,7 @@ from starlette.middleware.cors import CORSMiddleware
 import os
 
 from locations import CITY_PINCODES
-from seed_data import SAMPLE_CATEGORIES, build_vendors
+from seed_data import SAMPLE_CATEGORIES, build_condolence_vendors, build_vendors
 
 from db import connection, insert, one, query
 
@@ -207,6 +207,19 @@ async def startup():
             if not await one("select 1 from samarpana.vendors limit 1", conn=conn):
                 for vendor in build_vendors():
                     await insert("vendors", vendor, conn=conn, ignore_conflict=True)
+            demo_password = os.environ.get("SAMARPANA_DEMO_VENDOR_PASSWORD")
+            demo_password_hash = hash_password(demo_password) if demo_password else None
+            for vendor in build_condolence_vendors():
+                await insert("vendors", vendor, conn=conn, ignore_conflict=True)
+                if demo_password_hash:
+                    await insert("users", {
+                        "user_id": vendor["id"],
+                        "email": f"{vendor['id']}@example.com",
+                        "name": vendor["name"],
+                        "role": "vendor",
+                        "vendor_id": vendor["id"],
+                        "password_hash": demo_password_hash,
+                    }, conn=conn, ignore_conflict=True)
 
         admin_password = os.environ.get("ADMIN_PASSWORD")
         admin_email = os.environ.get("ADMIN_EMAIL", "concierge@samarpana.in").lower()
