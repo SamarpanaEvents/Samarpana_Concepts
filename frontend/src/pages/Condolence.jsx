@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, MapPin, Search } from "lucide-react";
-import { api, inr } from "../lib/api";
-import { categoryName, isService, isTradition, services } from "../lib/condolence";
+import { Search } from "lucide-react";
+import { api } from "../lib/api";
+import { isService, services } from "../lib/condolence";
 import { filterCondolenceExamples } from "../lib/condolenceExamples";
 import { CITIES } from "../lib/locations";
-import { useCart } from "../context/CartContext";
+import VendorCard from "../components/VendorCard";
 
 const field = "mt-2 block w-full rounded-xl border border-pine/20 bg-white p-3 text-sm font-normal text-pine focus:outline-pine";
 const flowers = "https://images.unsplash.com/photo-1768878288889-95ce4b661540";
@@ -18,7 +18,6 @@ const featuredServices = [
 ];
 
 export default function Condolence() {
-  const { addItem, setOpen } = useCart();
   const [category, setCategory] = useState("");
   const [district, setDistrict] = useState("");
   const [tradition, setTradition] = useState("");
@@ -97,17 +96,18 @@ export default function Condolence() {
       <section className="mt-8" aria-label="Browse condolence services">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {featuredServices.map((service) => (
-            <button key={service.id} type="button" onClick={() => setCategory(category === service.id ? "" : service.id)}
+            <button key={service.id} type="button" onClick={() => { setCategory(category === service.id ? "" : service.id); scrollToProviders(); }}
               aria-pressed={category === service.id}
-              className="overflow-hidden rounded-2xl border border-pine/20 bg-white text-left hover:border-pine aria-pressed:ring-2 aria-pressed:ring-pine">
+              className="group relative isolate min-h-36 overflow-hidden rounded-3xl bg-pine text-left text-ivory aria-pressed:ring-2 aria-pressed:ring-pine md:min-h-48">
               <img src={`${service.photo}?auto=format&fit=crop&w=520&h=280&q=78`} alt="" loading="lazy"
-                className="h-24 w-full bg-pine/15 object-cover sm:h-32" />
-              <span className="block px-3 py-3 text-sm font-semibold">{service.title}</span>
+                className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform group-hover:scale-105" />
+              <span className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/50 to-transparent" aria-hidden="true" />
+              <span className="absolute inset-x-0 bottom-0 p-4 font-serif text-xl font-semibold">{service.title}</span>
             </button>
           ))}
         </div>
       </section>
-      <div className="flex items-center justify-between gap-2">
+      <div className="mt-10 flex items-center justify-between gap-2">
         <h2 ref={providerHeading} tabIndex={-1} className="scroll-mt-44 font-serif text-2xl">Service providers</h2>
         {(category || district || tradition) && (
           <button className="text-sm underline" onClick={() => {
@@ -132,48 +132,16 @@ export default function Condolence() {
           <Link to="/condolence?demo=1" className="mt-2 inline-block underline">Preview sample vendors</Link>
         )}
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
-        {visibleProviders?.map((vendor) => (
-          <article key={vendor.id} className="rounded-2xl border border-pine/15 bg-white p-6">
-            <h3 className="font-serif text-2xl">{vendor.name}</h3>
-            <p className="my-3 flex items-center gap-1 text-sm text-sage"><MapPin size={15} />{vendor.district}</p>
-            <p className="mb-2 text-sm font-semibold">
-              {vendor.starting_price > 0 ? `${showExamples ? "Sample price from" : "From"} ${inr(vendor.starting_price)}` : "Price on request"}
-            </p>
-            <p>{vendor.categories.filter(isService).map(categoryName).join(" · ")}</p>
-            {vendor.categories.some(isTradition) && <p className="mt-3 break-words text-sm text-sage">
-              Traditions supported — {vendor.categories.filter(isTradition).map(categoryName).join(", ")}
-            </p>}
-            {showExamples ? (
-              <details className="mt-4 rounded-xl border border-pine/15 p-3">
-                <summary className="cursor-pointer text-sm font-semibold">View sample services</summary>
-                <ul className="mt-3 space-y-2">
-                  {vendor.categories.filter(isService).map((id, index) => (
-                    <li key={id} className="flex flex-wrap items-center justify-between gap-2 border-t border-pine/10 pt-2 text-sm">
-                      <span>{categoryName(id)} <small className="block text-sage">
-                        {index === 0 ? `Sample price ${inr(vendor.starting_price)}` : "Sample custom quote"}
-                      </small></span>
-                      <button type="button" className="rounded-full bg-pine px-3 py-2 text-xs font-semibold text-ivory"
-                        aria-label={`Add ${categoryName(id)} to basket`}
-                        onClick={() => {
-                          addItem({ vendor_id: vendor.id, vendor_name: vendor.name, title: categoryName(id), price: index === 0 ? vendor.starting_price : 0, demo: true });
-                          setOpen(true);
-                        }}>
-                        Add to basket
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ) : (
-              <Link to={"/condolence/vendor/" + vendor.id} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold underline"
-                aria-label={"View profile for " + vendor.name}>
-                View provider <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            )}
-          </article>
-        ))}
-      </div>
+      {visibleProviders?.length > 0 && (
+        <>
+          <p className="mt-4 text-xs font-bold uppercase tracking-widest text-sage">{visibleProviders.length} providers found</p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleProviders.map((vendor) => (
+              <VendorCard key={vendor.id} vendor={vendor} condolence demo={showExamples} />
+            ))}
+          </div>
+        </>
+      )}
       </div>
     </main>
   );
