@@ -5,6 +5,7 @@ import { api, inr } from "../lib/api";
 import { categoryName, isService, isTradition, services } from "../lib/condolence";
 import { filterCondolenceExamples } from "../lib/condolenceExamples";
 import { CITIES } from "../lib/locations";
+import { useCart } from "../context/CartContext";
 
 const field = "mt-2 block w-full rounded-xl border border-pine/20 bg-white p-3 text-sm font-normal text-pine focus:outline-pine";
 const flowers = "https://images.unsplash.com/photo-1768878288889-95ce4b661540";
@@ -17,6 +18,7 @@ const featuredServices = [
 ];
 
 export default function Condolence() {
+  const { addItem, setOpen } = useCart();
   const [category, setCategory] = useState("");
   const [district, setDistrict] = useState("");
   const [tradition, setTradition] = useState("");
@@ -142,7 +144,28 @@ export default function Condolence() {
             {vendor.categories.some(isTradition) && <p className="mt-3 break-words text-sm text-sage">
               Traditions supported — {vendor.categories.filter(isTradition).map(categoryName).join(", ")}
             </p>}
-            {showExamples ? <p className="mt-4 text-xs font-semibold text-sage">Sample listing</p> : (
+            {showExamples ? (
+              <details className="mt-4 rounded-xl border border-pine/15 p-3">
+                <summary className="cursor-pointer text-sm font-semibold">View sample services</summary>
+                <ul className="mt-3 space-y-2">
+                  {vendor.categories.filter(isService).map((id, index) => (
+                    <li key={id} className="flex flex-wrap items-center justify-between gap-2 border-t border-pine/10 pt-2 text-sm">
+                      <span>{categoryName(id)} <small className="block text-sage">
+                        {index === 0 ? `Sample price ${inr(vendor.starting_price)}` : "Sample custom quote"}
+                      </small></span>
+                      <button type="button" className="rounded-full bg-pine px-3 py-2 text-xs font-semibold text-ivory"
+                        aria-label={`Add ${categoryName(id)} to basket`}
+                        onClick={() => {
+                          addItem({ vendor_id: vendor.id, vendor_name: vendor.name, title: categoryName(id), price: index === 0 ? vendor.starting_price : 0, demo: true });
+                          setOpen(true);
+                        }}>
+                        Add to basket
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : (
               <Link to={"/condolence/vendor/" + vendor.id} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold underline"
                 aria-label={"View profile for " + vendor.name}>
                 View provider <ArrowUpRight size={16} aria-hidden="true" />

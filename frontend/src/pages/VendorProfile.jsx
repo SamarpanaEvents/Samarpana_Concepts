@@ -3,7 +3,7 @@ import { Link, useParams, useMatch } from "react-router-dom";
 import { categoryName, isService, isTradition } from "../lib/condolence";
 import { toast } from "sonner";
 import { BadgeCheck, CalendarDays, CheckCircle2, Loader2, MapPin, ShoppingBag, Star, XCircle } from "lucide-react";
-import { api, inr } from "../lib/api";
+import { api, formatApiError, inr } from "../lib/api";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { Reveal, Eyebrow } from "../components/Reveal";
@@ -15,6 +15,7 @@ export default function VendorProfile() {
   const [missing, setMissing] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", event_date: "", notes: "" });
   const [sending, setSending] = useState(false);
+  const [offer, setOffer] = useState("");
   const [sent, setSent] = useState(false);
   const { addItem, setOpen } = useCart();
   const { user } = useAuth();
@@ -43,12 +44,17 @@ export default function VendorProfile() {
     try {
       const { data } = await api.post("/enquiries", {
         ...form, district: vendor.district,
-        items: [{ vendor_id: vendor.id, vendor_name: vendor.name, title: condolence ? "Condolence enquiry" : "Direct enquiry", price: vendor.starting_price }],
+        items: [{
+          vendor_id: vendor.id, vendor_name: vendor.name,
+          title: condolence ? "Custom condolence request" : "Direct enquiry",
+          price: vendor.starting_price,
+          ...(condolence && offer ? { offered_price: Number(offer) } : {}),
+        }],
       });
       setSent(data);
       toast.success("Enquiry sent");
-    } catch {
-      toast.error("Could not send enquiry. Please try again.");
+    } catch (error) {
+      toast.error(error.response?.data?.detail ? formatApiError(error.response.data.detail) : "Could not send enquiry. Please try again.");
     } finally {
       setSending(false);
     }
@@ -159,7 +165,7 @@ export default function VendorProfile() {
 
               <Reveal delay={0.08}>
                 <div className="rounded-3xl border border-gold/25 bg-white p-7">
-                  <h3 className="font-serif text-2xl font-semibold text-pine">Quick enquiry</h3>
+                  <h3 className="font-serif text-2xl font-semibold text-pine">{condolence ? "Request a custom service" : "Quick enquiry"}</h3>
                   {condolence && !user && !sent && (
                     <p className="mt-2 text-sm">
                       <Link to="/login" className="underline">Sign in as a customer</Link> before sending to receive and respond to quotes in My Enquiries.
@@ -190,8 +196,15 @@ export default function VendorProfile() {
                           <XCircle className="h-4 w-4 shrink-0" /> This date is already booked for {vendor.name} — please pick another.
                         </p>
                       )}
-                      <textarea placeholder={condolence ? "Which arrangements do you need?" : "Tell them about your event…"} rows={3} value={form.notes} onChange={set("notes")}
+                      <textarea aria-label="Request details" required={Boolean(condolence)} placeholder={condolence ? "Which arrangements do you need?" : "Tell them about your event…"} rows={3} value={form.notes} onChange={set("notes")}
                         className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3 text-sm outline-none focus:border-gold" />
+                      {condolence && user?.role === "family" && (
+                        <label className="block text-sm font-semibold text-pine">
+                          Your offer in ₹ (optional)
+                          <input type="number" min="1" max="1000000000" step="1" value={offer} onChange={(event) => setOffer(event.target.value)}
+                            className="mt-1 w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3" />
+                        </label>
+                      )}
                       <button type="submit" disabled={sending} data-testid="vendor-enquiry-submit"
                         className="flex w-full items-center justify-center gap-2 rounded-full bg-verm px-6 py-3.5 text-sm font-bold uppercase tracking-widest text-ivory hover:bg-[#a82222] transition-colors disabled:opacity-60">
                         {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send enquiry"}
