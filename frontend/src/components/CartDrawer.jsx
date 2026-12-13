@@ -6,7 +6,8 @@ import { useCart } from "../context/CartContext";
 import { api, inr } from "../lib/api";
 
 export default function CartDrawer() {
-  const { items, removeItem, clear, open, setOpen } = useCart();
+  const { items, removeItem, open, setOpen } = useCart();
+  const enquiryItems = items.filter((item) => !item.demo);
   const [form, setForm] = useState({ name: "", phone: "", email: "", event_date: "", district: "", notes: "" });
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null);
@@ -14,15 +15,16 @@ export default function CartDrawer() {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const submit = async (e) => {
     e.preventDefault();
+    if (!enquiryItems.length) return;
     setSending(true);
     try {
       const payload = {
         ...form,
-        items: items.map((i) => ({ vendor_id: i.vendor_id, vendor_name: i.vendor_name, title: i.title, price: i.price })),
+        items: enquiryItems.map((i) => ({ vendor_id: i.vendor_id, vendor_name: i.vendor_name, title: i.title, price: i.price })),
       };
       const res = await api.post("/enquiries", payload);
       setDone(res.data);
-      clear();
+      enquiryItems.forEach((item) => removeItem(item.cart_key));
     } catch (err) {
       alert(err?.response?.data?.detail?.[0]?.msg || "Could not send enquiry. Please try again.");
     } finally {
@@ -81,6 +83,7 @@ export default function CartDrawer() {
                               <BadgeCheck className="h-3.5 w-3.5" /> {i.vendor_name}
                             </p>
                             <p className="truncate text-sm font-semibold text-body">{i.title}</p>
+                            {i.demo && <p className="text-xs text-sage">Sample service</p>}
                             <p className="text-xs text-sage">{i.price ? `from ${inr(i.price)}` : "Custom quote"}</p>
                           </div>
                           <button onClick={() => removeItem(i.cart_key)} data-testid={`cart-remove-${i.vendor_id}`} aria-label="Remove item"
@@ -90,7 +93,10 @@ export default function CartDrawer() {
                         </li>
                       ))}
                     </ul>
-                    <form onSubmit={submit} className="mt-6 space-y-3.5" data-testid="enquiry-form">
+                    {enquiryItems.length !== items.length && (
+                      <p className="mt-4 text-sm text-sage">Sample services are for preview. Only live services are sent with an enquiry.</p>
+                    )}
+                    {enquiryItems.length > 0 && <form onSubmit={submit} className="mt-6 space-y-3.5" data-testid="enquiry-form">
                       <div className="grid grid-cols-2 gap-3">
                         <input required placeholder="Full name" data-testid="enquiry-form-name" value={form.name} onChange={set("name")}
                           className="rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
@@ -112,10 +118,10 @@ export default function CartDrawer() {
                         className="w-full rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
                       <button type="submit" disabled={sending} data-testid="enquiry-form-submit"
                         className="flex w-full items-center justify-center gap-2 rounded-full bg-verm px-6 py-4 text-sm font-bold uppercase tracking-widest text-ivory hover:bg-[#a82222] transition-colors disabled:opacity-60">
-                        {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : `Send enquiry (${items.length})`}
+                        {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : `Send enquiry (${enquiryItems.length})`}
                       </button>
                       <p className="text-center text-[11px] text-sage">Free to use · No hidden markups · Concierge follows up within hours</p>
-                    </form>
+                    </form>}
                   </>
                 )}
               </div>
