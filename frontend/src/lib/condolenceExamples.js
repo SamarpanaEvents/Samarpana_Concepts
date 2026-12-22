@@ -12,7 +12,6 @@ const examples = [
   id: `sample-${index}`,
   name,
   district,
-  image: process.env.PUBLIC_URL + "/condolence-memorial.jpg",
   tagline: "Sample provider for exploring the Condolence enquiry flow.",
   starting_price: startingPrice,
   categories: [...services.map((id) => `care:${id}`), ...traditions.map((name) => `tradition:${name}`)],

@@ -2,12 +2,12 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { BadgeCheck, MapPin, Star, ArrowUpRight } from "lucide-react";
 import { inr } from "../lib/api";
-import { categoryName, isService, isTradition } from "../lib/condolence";
+import { categoryName, condolenceImage, isService, isTradition } from "../lib/condolence";
 import FavButton from "./FavButton";
 
 export default function VendorCard({ vendor, cats = {}, delay = 0, condolence = false, demo = false }) {
   const profileUrl = (condolence ? "/condolence/vendor/" : "/vendor/") + vendor.id + (demo ? "?demo=1" : "");
-  const image = vendor.image || (condolence ? process.env.PUBLIC_URL + "/condolence-memorial.jpg" : undefined);
+  const image = condolence ? condolenceImage(vendor) : vendor.image;
   return (
     <motion.div initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}>
@@ -17,14 +17,16 @@ export default function VendorCard({ vendor, cats = {}, delay = 0, condolence = 
           <img src={image} alt="" loading="lazy"
             className="h-full w-full object-cover transition-transform [transition-duration:1.2s] ease-out group-hover:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-transparent" />
-          <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-ivory/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-pine backdrop-blur">
-            {demo ? "Sample listing" : condolence && !vendor.verified ? "Provider" : <><BadgeCheck className="h-3.5 w-3.5 text-golddeep" /> Verified</>}
-          </span>
+          {!demo && vendor.verified && (
+            <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-ivory/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-pine backdrop-blur">
+              <BadgeCheck className="h-3.5 w-3.5 text-golddeep" /> Verified
+            </span>
+          )}
           {vendor.rating > 0 ? (
             <span className="absolute right-4 top-4 flex items-center gap-1 rounded-full bg-ink/70 px-3 py-1.5 text-xs font-semibold text-ivory backdrop-blur">
               <Star className="h-3.5 w-3.5 fill-gold text-gold" /> {vendor.rating.toFixed(1)}
             </span>
-          ) : !demo && (
+          ) : (
             <span className="absolute right-4 top-4 rounded-full bg-goldsoft px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-golddeep">New</span>
           )}
           <div className="absolute bottom-4 left-4 flex flex-wrap gap-1.5 pr-16">

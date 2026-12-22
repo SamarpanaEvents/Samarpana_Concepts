@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useMatch, useSearchParams } from "react-router-dom";
 import { getCondolenceExample } from "../lib/condolenceExamples";
-import { categoryName, isService, isTradition } from "../lib/condolence";
+import { categoryName, condolenceImage, isService, isTradition } from "../lib/condolence";
 import { toast } from "sonner";
 import { BadgeCheck, CalendarDays, CheckCircle2, Loader2, MapPin, ShoppingBag, Star, XCircle } from "lucide-react";
 import { api, formatApiError, inr } from "../lib/api";
@@ -51,6 +51,7 @@ export default function VendorProfile() {
   );
   if (!vendor) return <main className="py-32 text-center text-sage">Loading profile…</main>;
 
+  const coverImage = condolence ? condolenceImage(vendor) : vendor.image;
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const quickEnquiry = async (e) => {
@@ -85,11 +86,11 @@ export default function VendorProfile() {
     <main className="pb-24">
       {condolence && <Link to={demo ? "/condolence?demo=1" : "/condolence"} className="block px-5 py-4 text-sm text-pine">← All condolence services</Link>}
       <section className="relative h-[46vh] min-h-[340px] overflow-hidden bg-pine">
-        <img src={condolence ? vendor.image || process.env.PUBLIC_URL + "/condolence-memorial.jpg" : vendor.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={coverImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/20" />
         <div className="absolute bottom-0 left-0 right-0">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 pb-10">
-            <Eyebrow light>{demo ? "Sample Condolence provider" : condolence ? "Condolence services" : vendor.categories?.filter((id) => !isTradition(id)).map(categoryName).join(" · ").replaceAll("-", " ")}</Eyebrow>
+            <Eyebrow light>{condolence ? "Condolence services" : vendor.categories?.filter((id) => !isTradition(id)).map(categoryName).join(" · ").replaceAll("-", " ")}</Eyebrow>
             <h1 className="mt-3 font-serif text-4xl sm:text-6xl font-medium tracking-tight text-ivory flex flex-wrap items-center gap-3" data-testid="vendor-profile-name">
               {vendor.name}
               {vendor.verified && <BadgeCheck className="h-8 w-8 text-gold" />}
@@ -176,7 +177,7 @@ export default function VendorProfile() {
                             </li>
                           ))}
                         </ul>
-                        <button data-testid="add-to-enquiry-btn" onClick={() => { addItem({ vendor_id: vendor.id, vendor_name: vendor.name, title: p.title, price: p.price, image: vendor.image || (condolence ? process.env.PUBLIC_URL + "/condolence-memorial.jpg" : undefined), ...(condolence ? { condolence: true } : {}), ...(demo ? { demo: true } : {}) }); setOpen(true); }}
+                        <button data-testid="add-to-enquiry-btn" onClick={() => { addItem({ vendor_id: vendor.id, vendor_name: vendor.name, title: p.title, price: p.price, image: coverImage, ...(condolence ? { condolence: true } : {}), ...(demo ? { demo: true } : {}) }); setOpen(true); }}
                           className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-xs font-bold uppercase tracking-widest text-ink hover:bg-golddeep hover:text-ivory transition-colors duration-300">
                           <ShoppingBag className="h-4 w-4" /> Add to enquiry basket
                         </button>
