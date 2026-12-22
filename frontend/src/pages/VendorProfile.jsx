@@ -68,6 +68,7 @@ export default function VendorProfile() {
           vendor_id: vendor.id, vendor_name: vendor.name,
           title: condolence ? "Custom condolence request" : "Direct enquiry",
           price: vendor.starting_price,
+          mode: condolence ? "condolence" : "celebration",
           ...(condolence && offer ? { offered_price: Number(offer) } : {}),
         }],
       });

@@ -4,10 +4,10 @@ import { BadgeCheck, ShieldCheck, Headphones } from "lucide-react";
 import { Reveal } from "../Reveal";
 
 const STATS = [
-  { to: 0, suffix: "", label: "Verified Karnataka vendors", sub: "Curated through 3-tier vetting" },
+  { counter: "verified_vendors", label: "Verified Karnataka vendors", sub: "Curated through 3-tier vetting" },
   { to: 9, suffix: "", label: "Areas covered", sub: "Across Bengaluru and nearby towns" },
   { to: 16, suffix: "", label: "Specialised categories", sub: "From mantapa décor to wedding oota" },
-  { to: 0, suffix: "", label: "Celebrations orchestrated", sub: "No ratings yet" },
+  { counter: "completed_celebrations", label: "Celebrations completed", sub: "Confirmed by our concierge team" },
 ];
 
 const fmt = (n) => new Intl.NumberFormat("en-IN").format(n);
@@ -30,7 +30,7 @@ const TRUST = [
   { icon: Headphones, title: "Concierge support", sub: "A real human, seven days a week" },
 ];
 
-export default function StatsBand() {
+export default function StatsBand({ stats }) {
   return (
     <section className="bg-pine text-ivory">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 py-16 sm:py-20">
@@ -38,7 +38,9 @@ export default function StatsBand() {
           {STATS.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.1} className={`px-2 sm:px-8 ${i !== 0 ? "lg:border-l lg:border-gold/25" : ""}`}>
               <p className="font-serif text-4xl sm:text-5xl font-semibold text-gold" data-testid={`stat-value-${i}`}>
-                <CountUp to={s.to} suffix={s.suffix} />
+                {s.counter
+                  ? (stats ? fmt(stats[s.counter]) : "—")
+                  : <CountUp to={s.to} suffix={s.suffix} />}
               </p>
               <p className="mt-2 text-sm font-semibold text-ivory/90">{s.label}</p>
               <p className="mt-1 text-xs text-ivory/50">{s.sub}</p>

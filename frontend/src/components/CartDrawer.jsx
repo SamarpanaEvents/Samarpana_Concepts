@@ -30,7 +30,13 @@ export default function CartDrawer() {
     try {
       const payload = {
         ...form,
-        items: enquiryItems.map((i) => ({ vendor_id: i.vendor_id, vendor_name: i.vendor_name, title: i.title, price: i.price })),
+        items: enquiryItems.map((item) => ({
+          vendor_id: item.vendor_id,
+          vendor_name: item.vendor_name,
+          title: item.title,
+          price: item.price,
+          mode: item.condolence ? "condolence" : "celebration",
+        })),
       };
       const res = await api.post("/enquiries", payload);
       setDone(res.data);

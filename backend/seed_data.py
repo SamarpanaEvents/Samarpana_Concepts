@@ -163,6 +163,9 @@ _RAW = [
      "A reliable day-of crew for engagements, nikaah receptions and housewarmings — stage management, catering supervision and guest logistics."),
 ]
 
+SAMPLE_VENDOR_IDS = tuple(row[0] for row in _RAW)
+
+
 def build_vendors():
     vendors = []
     for idx, (vid, name, tagline, cats, district, pincode, rating, rc, years, resp, pool, featured, about) in enumerate(_RAW):

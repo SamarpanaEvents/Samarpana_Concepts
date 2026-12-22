@@ -9,15 +9,38 @@ import { api } from "../lib/api";
 
 export default function Home() {
   const [categories, setCategories] = useState([]);
+  const [stats, setStats] = useState(null);
   useEffect(() => {
     api.get("/categories").then((r) => setCategories(r.data)).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    const refreshStats = () => {
+      if (document.hidden) return;
+      api.get("/marketplace/stats", { signal: controller.signal })
+        .then(({ data }) => {
+          if (Number.isInteger(data.verified_vendors) && Number.isInteger(data.completed_celebrations)) {
+            setStats(data);
+          }
+        })
+        .catch(() => {});
+    };
+    refreshStats();
+    const timer = window.setInterval(refreshStats, 30000);
+    document.addEventListener("visibilitychange", refreshStats);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshStats);
+    };
+  }, []);
+
   return (
     <main>
-      <Hero />
+      <Hero completedCelebrations={stats?.completed_celebrations} />
       <Marquee />
-      <StatsBand />
+      <StatsBand stats={stats} />
       <CategoryBento categories={categories} />
       <OffersAndTools />
       <Spotlight cats={Object.fromEntries(categories.map((c) => [c.id, c.title]))} />

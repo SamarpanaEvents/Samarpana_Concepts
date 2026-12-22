@@ -6,7 +6,7 @@ import { MapPin, Search } from "lucide-react";
 import { MaskedLines } from "../Reveal";
 import { useState } from "react";
 
-export default function Hero() {
+export default function Hero({ completedCelebrations }) {
   const ref = useRef(null);
   const [cat, setCat] = useState("all");
   const [place, setPlace] = useState("");
@@ -100,8 +100,8 @@ export default function Hero() {
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.5, duration: 0.9 }}
         className="absolute right-8 top-28 z-10 hidden lg:block">
         <div className="animate-floaty rounded-3xl border border-gold/40 bg-ink/60 px-6 py-5 text-center backdrop-blur-lg">
-          <p className="font-serif text-4xl font-semibold text-gold">0</p>
-          <p className="mt-1 text-[11px] uppercase tracking-[0.2em] text-ivory/70">families celebrated with us</p>
+          <p className="font-serif text-4xl font-semibold text-gold">{completedCelebrations?.toLocaleString("en-IN") ?? "—"}</p>
+          <p className="mt-1 text-[11px] uppercase tracking-[0.2em] text-ivory/70">Celebrations completed</p>
         </div>
       </motion.div>
     </section>

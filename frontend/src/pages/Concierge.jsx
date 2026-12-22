@@ -15,6 +15,7 @@ export default function Concierge() {
   const [leads, setLeads] = useState([]);
   const [enquiries, setEnquiries] = useState([]);
   const [creds, setCreds] = useState(null);
+  const [updating, setUpdating] = useState(false);
 
   const isAdmin = user?.role === "admin";
 
@@ -42,9 +43,36 @@ export default function Concierge() {
       const { data } = await api.post(`/concierge/leads/${leadId}/approve`);
       setCreds(data);
       toast.success("Vendor account created");
-      setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, status: "approved" } : l)));
+      setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, status: "approved", verified: false } : l)));
     } catch (err) {
       toast.error(formatApiError(err.response?.data?.detail));
+    }
+  };
+
+  const verifyVendor = async (leadId) => {
+    setUpdating(true);
+    try {
+      const { data } = await api.patch(`/concierge/leads/${leadId}/verify`);
+      setLeads((prev) => prev.map((lead) => lead.id === leadId ? { ...lead, verified: data.verified } : lead));
+      toast.success("Vendor verified");
+    } catch (err) {
+      toast.error(formatApiError(err.response?.data?.detail));
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const completeCelebration = async (enquiryId) => {
+    setUpdating(true);
+    try {
+      const { data } = await api.patch(`/concierge/enquiries/${enquiryId}/complete-celebration`);
+      setEnquiries((prev) => prev.map((enquiry) => enquiry.id === enquiryId
+        ? { ...enquiry, status: data.status, can_complete: false } : enquiry));
+      toast.success("Celebration marked completed");
+    } catch (err) {
+      toast.error(formatApiError(err.response?.data?.detail));
+    } finally {
+      setUpdating(false);
     }
   };
 
@@ -101,9 +129,17 @@ export default function Concierge() {
                 <p className="mt-0.5 text-[11px] text-sage/80">{l.email || "no email"} · {l.id}</p>
               </div>
               {l.status === "approved" ? (
-                <span className="flex items-center gap-1.5 rounded-full bg-fern/10 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-fern">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Approved
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="flex items-center gap-1.5 rounded-full bg-fern/10 px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-fern">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> {l.verified ? "Verified" : "Approved"}
+                  </span>
+                  {l.verified === false && (
+                    <button type="button" disabled={updating} onClick={() => verifyVendor(l.id)}
+                      className="rounded-full border border-gold/40 px-4 py-2 text-xs font-semibold text-pine disabled:opacity-60">
+                      Verify vendor
+                    </button>
+                  )}
+                </div>
               ) : (
                 <button data-testid={`lead-approve-${l.id}`} onClick={() => approve(l.id)}
                   className="rounded-full bg-gold px-6 py-2.5 text-[11px] font-bold uppercase tracking-widest text-ink hover:bg-golddeep hover:text-ivory transition-colors">
@@ -123,7 +159,15 @@ export default function Concierge() {
                 <p className="text-sm font-semibold text-body">{e.name} · <span className="text-sage">{e.phone}</span></p>
                 <p className="mt-0.5 text-xs text-sage">{e.id} · {(e.items || []).length} item(s) · {e.district || "—"} · {(e.created_at || "").slice(0, 10)}</p>
               </div>
-              <span className="font-mono text-[10px] uppercase tracking-widest text-golddeep">{e.status}</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-golddeep">{e.status}</span>
+                {e.can_complete && (
+                  <button type="button" disabled={updating} onClick={() => completeCelebration(e.id)}
+                    className="rounded-full border border-gold/40 px-4 py-2 text-xs font-semibold text-pine disabled:opacity-60">
+                    Mark celebration completed
+                  </button>
+                )}
+              </div>
             </div>
           ))}
         </div>

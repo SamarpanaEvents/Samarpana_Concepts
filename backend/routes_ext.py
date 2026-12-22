@@ -17,6 +17,7 @@ from starlette.concurrency import run_in_threadpool
 from db import connection, insert, one, query, update
 from locations import CITY_PINCODES
 from notifications import notify_new_enquiry, password_reset_email_configured, send_password_reset_email
+from seed_data import SAMPLE_VENDOR_IDS
 from security import get_current_user, hash_password, public_user, set_auth_cookies, verify_password
 
 router = APIRouter(prefix="/api")
@@ -34,6 +35,7 @@ class EnquiryItem(BaseModel):
     title: str
     price: Optional[float] = None
     offered_price: Optional[int] = Field(default=None, strict=True, gt=0, le=1_000_000_000)
+    mode: Optional[Literal["celebration", "condolence"]] = None
 
 
 class EnquiryCreate(BaseModel):
@@ -335,6 +337,18 @@ async def put_basket(input: BasketIn, user=Depends(get_current_user)):
 
 # ---------------- enquiries & vendor leads ----------------
 
+@router.get("/marketplace/stats")
+async def marketplace_stats(response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return await one("""
+        select
+            (select count(*) from samarpana.vendors
+             where verified and id <> all(%s) and id not like 'demo-%%') as verified_vendors,
+            (select count(*) from samarpana.enquiries
+             where status = 'completed') as completed_celebrations
+    """, (list(SAMPLE_VENDOR_IDS),))
+
+
 @router.post("/enquiries")
 async def create_enquiry(input: EnquiryCreate, background: BackgroundTasks, user=Depends(get_current_user)):
     if user.get("role") != "family":
@@ -573,14 +587,76 @@ async def require_admin(user=Depends(get_current_user)):
 
 @router.get("/concierge/leads")
 async def concierge_leads(admin=Depends(require_admin)):
-    docs = await query("select * from samarpana.vendor_leads order by created_at desc limit 100")
+    docs = await query("""
+        select l.*, v.verified
+        from samarpana.vendor_leads l
+        left join samarpana.vendors v on v.id = l.vendor_id
+        order by l.created_at desc limit 100
+    """)
     return {"leads": docs}
+
+
+# Legacy items lack a mode. A celebration-only vendor makes those items unambiguous.
+CELEBRATION_COMPLETION = """
+    exists (
+        select 1
+        from jsonb_array_elements(e.items) as entry(item)
+        join samarpana.vendors v on v.id = entry.item->>'vendor_id'
+        where entry.item->>'status' = 'accepted'
+          and v.id <> all(%s) and v.id not like 'demo-%%'
+          and (
+              entry.item->>'mode' = 'celebration'
+              or (
+                  entry.item->>'mode' is null
+                  and entry.item->>'title' is distinct from 'Custom condolence request'
+                  and not exists (
+                      select 1 from unnest(v.categories) as c(category) where category like 'care:%%'
+                  )
+              )
+          )
+          and exists (
+              select 1 from unnest(v.categories) as c(category)
+              where category not like 'care:%%' and category not like 'tradition:%%'
+          )
+    )
+"""
 
 
 @router.get("/concierge/enquiries")
 async def concierge_enquiries(admin=Depends(require_admin)):
-    docs = await query("select * from samarpana.enquiries order by created_at desc limit 50")
+    docs = await query(f"""
+        select e.*, (e.status = 'received' and {CELEBRATION_COMPLETION}) as can_complete
+        from samarpana.enquiries e order by e.created_at desc limit 50
+    """, (list(SAMPLE_VENDOR_IDS),))
     return {"enquiries": docs}
+
+
+@router.patch("/concierge/enquiries/{enquiry_id}/complete-celebration")
+async def complete_celebration(enquiry_id: str, admin=Depends(require_admin)):
+    completed = await one(f"""
+        update samarpana.enquiries e
+        set status = 'completed'
+        where e.id = %s and (
+            e.status = 'completed' or (e.status = 'received' and {CELEBRATION_COMPLETION})
+        )
+        returning status
+    """, (enquiry_id, list(SAMPLE_VENDOR_IDS)))
+    if not completed:
+        raise HTTPException(status_code=409, detail="An accepted celebration service is required to complete this enquiry.")
+    return completed
+
+
+@router.patch("/concierge/leads/{lead_id}/verify")
+async def verify_vendor(lead_id: str, admin=Depends(require_admin)):
+    vendor = await one("""
+        update samarpana.vendors v set verified = true
+        from samarpana.vendor_leads l
+        where l.id = %s and l.status = 'approved' and l.vendor_id = v.id
+        returning v.verified
+    """, (lead_id,))
+    if not vendor:
+        raise HTTPException(status_code=404, detail="Approved vendor not found.")
+    return vendor
 
 
 @router.post("/concierge/leads/{lead_id}/approve")
