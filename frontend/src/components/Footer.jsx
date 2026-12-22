@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="bg-ink text-ivory">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 py-16 sm:py-20 grid gap-12 md:grid-cols-12">
         <div className="md:col-span-5">
-          <Logo light />
+          <Logo full />
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/65">
             Samarpana means devotion — and devotion is what we curate. A trusted marketplace
             connecting Karnataka's families with the finest event professionals, from Karnataka caterers

@@ -1,25 +1,26 @@
-export const LogoMark = ({ className = "w-9 h-9" }) => (
-  <svg viewBox="0 0 48 48" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
-    <path d="M24 4C24 4 28 14 36 18C28 22 24 32 24 32C24 32 20 22 12 18C20 14 24 4 24 4Z" fill="currentColor" fillOpacity="0.9" />
-    <circle cx="24" cy="24" r="18" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 3" />
-    <path d="M24 32V44M18 44H30" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-);
+const publicUrl = process.env.PUBLIC_URL || "";
 
-export default function Logo({ light = false }) {
+export default function Logo({ full = false }) {
   return (
-    <a href="/" data-testid="header-brand-logo" className="flex items-center gap-3 group">
-      <span className={light ? "text-gold" : "text-gold"}>
-        <LogoMark className="w-9 h-9 transition-transform duration-500 group-hover:rotate-[18deg]" />
-      </span>
-      <span className="leading-none">
-        <span className={`block font-serif font-semibold text-xl tracking-tight ${light ? "text-ivory" : "text-pine"}`}>
-          Samarpana
-        </span>
-        <span className={`block font-mono text-[9px] tracking-[0.3em] uppercase mt-1 ${light ? "text-ivory/60" : "text-golddeep"}`}>
-          Concepts · Karnataka
-        </span>
-      </span>
+    <a href="/" aria-label="Samarpana Concepts home" data-testid="header-brand-logo"
+      className="inline-flex shrink-0 items-center gap-2.5 sm:gap-3">
+      {full ? (
+        <img src={publicUrl + "/Logo1.webp"} alt="" width="1600" height="1371"
+          className="h-auto w-60 max-w-full rounded-lg" loading="lazy" decoding="async" />
+      ) : (
+        <>
+          <img src={publicUrl + "/Logo2.webp"} alt="" width="48" height="48"
+            className="h-10 w-10 rounded-lg sm:h-12 sm:w-12" />
+          <span className="leading-none">
+            <span className="block font-serif text-lg font-semibold tracking-tight text-pine sm:text-xl">
+              Samarpana
+            </span>
+            <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.24em] text-golddeep">
+              Concepts
+            </span>
+          </span>
+        </>
+      )}
     </a>
   );
 }
