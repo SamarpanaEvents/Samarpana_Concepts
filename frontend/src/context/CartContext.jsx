@@ -10,6 +10,7 @@ export const CartProvider = ({ children }) => {
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const adopting = useRef(false);
+  const previousUserId = useRef(userId);
 
   useEffect(() => {
     try {
@@ -38,6 +39,15 @@ export const CartProvider = ({ children }) => {
   }, [userId]);
 
   useEffect(() => {
+    const signedOut = previousUserId.current && !userId;
+    previousUserId.current = userId;
+    if (signedOut) {
+      adopting.current = false;
+      localStorage.removeItem("samarpana_cart");
+      setItems([]);
+      setOpen(false);
+      return;
+    }
     localStorage.setItem("samarpana_cart", JSON.stringify(items));
     if (adopting.current) {
       adopting.current = false;
