@@ -49,7 +49,7 @@ export default function VendorCard({ vendor, cats = {}, delay = 0, condolence = 
           <div className="mt-4 flex items-center justify-between border-t border-gold/15 pt-4">
             <div>
               <p className="flex items-center gap-1 text-xs text-sage"><MapPin className="h-3.5 w-3.5 text-golddeep" />{vendor.district}</p>
-              <p className="mt-1 text-sm font-bold text-pine">{vendor.starting_price ? `${demo ? "Sample price from" : "From"} ${inr(vendor.starting_price)}` : "Price on request"}</p>
+              <p className="mt-1 text-sm font-bold text-pine">{vendor.starting_price ? `From ${inr(vendor.starting_price)}` : "Price on request"}</p>
             </div>
             <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-golddeep transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
               View profile <ArrowUpRight className="h-4 w-4" />
