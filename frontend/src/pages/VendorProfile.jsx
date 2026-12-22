@@ -59,6 +59,7 @@ export default function VendorProfile() {
       setSent({ demo: true, notes: form.notes, offer });
       return;
     }
+    if (user?.role !== "family") return;
     setSending(true);
     try {
       const { data } = await api.post("/enquiries", {
@@ -189,11 +190,6 @@ export default function VendorProfile() {
                 <div className="rounded-3xl border border-gold/25 bg-white p-7">
                   <h3 className="font-serif text-2xl font-semibold text-pine">{condolence ? "Request a custom service" : "Quick enquiry"}</h3>
                   {demo && <p className="mt-2 text-sm text-sage">Sample enquiry preview. Use fictional contact details.</p>}
-                  {condolence && !demo && !user && !sent && (
-                    <p className="mt-2 text-sm">
-                      <Link to="/login" className="underline">Sign in as a customer</Link> before sending to receive and respond to quotes in My Enquiries.
-                    </p>
-                  )}
                   {sent ? (
                     <div className="py-8 text-center" data-testid="vendor-quick-enquiry-success">
                       <CheckCircle2 className="mx-auto h-14 w-14 text-fern" strokeWidth={1.2} />
@@ -210,7 +206,7 @@ export default function VendorProfile() {
                         <p className="mt-3 text-sm text-sage">Sent! Our concierge will reach out about the vendor’s response.</p>
                       )}
                     </div>
-                  ) : (
+                  ) : demo || user?.role === "family" ? (
                     <form onSubmit={quickEnquiry} className="mt-5 space-y-3">
                       <input required placeholder="Your name" value={form.name} onChange={set("name")} data-testid="vendor-enquiry-name"
                         className="w-full rounded-xl border border-gold/30 bg-ivory px-4 py-3 text-sm outline-none focus:border-gold" />
@@ -240,6 +236,10 @@ export default function VendorProfile() {
                         {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : demo ? "Preview enquiry" : "Send enquiry"}
                       </button>
                     </form>
+                  ) : (
+                    <p className="mt-5 text-sm text-sage">
+                      <Link to="/login" className="font-semibold underline">Sign in as a customer</Link> to send an enquiry.
+                    </p>
                   )}
                 </div>
               </Reveal>

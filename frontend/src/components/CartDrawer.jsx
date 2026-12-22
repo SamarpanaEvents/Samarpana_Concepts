@@ -3,10 +3,13 @@ import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgeCheck, CalendarDays, CheckCircle2, Loader2, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
 import { api, inr } from "../lib/api";
 
 export default function CartDrawer() {
   const { items, removeItem, open, setOpen } = useCart();
+  const { user } = useAuth();
+  const canSend = user?.role === "family";
   const enquiryItems = items.filter((item) => !item.demo);
   const previewOnly = items.length > 0 && !enquiryItems.length;
   const { pathname } = useLocation();
@@ -22,7 +25,7 @@ export default function CartDrawer() {
       setDone({ preview: true, count: items.length });
       return;
     }
-    if (!enquiryItems.length) return;
+    if (!canSend || !enquiryItems.length) return;
     setSending(true);
     try {
       const payload = {
@@ -105,32 +108,38 @@ export default function CartDrawer() {
                     {enquiryItems.length !== items.length && (
                       <p className="mt-4 text-sm text-sage">{previewOnly ? "Use fictional contact details to preview your enquiry." : "Only live services are sent with an enquiry."}</p>
                     )}
-                    <form onSubmit={submit} className="mt-6 space-y-3.5" data-testid="enquiry-form">
-                      <div className="grid grid-cols-2 gap-3">
-                        <input required placeholder="Full name" data-testid="enquiry-form-name" value={form.name} onChange={set("name")}
-                          className="rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
-                        <input required placeholder="Phone / WhatsApp" data-testid="enquiry-form-phone" value={form.phone} onChange={set("phone")}
-                          className="rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
-                      </div>
-                      <input type="email" placeholder="Email (optional)" value={form.email} onChange={set("email")}
-                        className="w-full rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
-                      <div className="grid grid-cols-2 gap-3">
-                        <label className="relative">
-                          <CalendarDays className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-golddeep" />
-                          <input type="date" aria-label={condolence ? "Service date" : "Event date"} value={form.event_date} onChange={set("event_date")}
-                            className="w-full rounded-xl border border-gold/30 bg-white py-3 pl-11 pr-3 text-sm outline-none focus:border-gold" />
-                        </label>
-                        <input placeholder={condolence ? "Area / service location" : "Area / venue"} value={form.district} onChange={set("district")}
-                          className="rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
-                      </div>
-                      <textarea placeholder={condolence ? "Notes on arrangements, timing or family customs" : "Notes — guest count, muhurtham time, preferences…"} rows={3} value={form.notes} onChange={set("notes")}
-                        className="w-full rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
-                      <button type="submit" disabled={sending} data-testid="enquiry-form-submit"
-                        className="flex w-full items-center justify-center gap-2 rounded-full bg-verm px-6 py-4 text-sm font-bold uppercase tracking-widest text-ivory hover:bg-[#a82222] transition-colors disabled:opacity-60">
-                        {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : previewOnly ? `Preview enquiry (${items.length})` : `Send enquiry (${enquiryItems.length})`}
-                      </button>
-                      {!previewOnly && <p className="text-center text-[11px] text-sage">Free to use · No hidden markups · Concierge follows up within hours</p>}
-                    </form>
+                    {previewOnly || canSend ? (
+                      <form onSubmit={submit} className="mt-6 space-y-3.5" data-testid="enquiry-form">
+                        <div className="grid grid-cols-2 gap-3">
+                          <input required placeholder="Full name" data-testid="enquiry-form-name" value={form.name} onChange={set("name")}
+                            className="rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
+                          <input required placeholder="Phone / WhatsApp" data-testid="enquiry-form-phone" value={form.phone} onChange={set("phone")}
+                            className="rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
+                        </div>
+                        <input type="email" placeholder="Email (optional)" value={form.email} onChange={set("email")}
+                          className="w-full rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
+                        <div className="grid grid-cols-2 gap-3">
+                          <label className="relative">
+                            <CalendarDays className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-golddeep" />
+                            <input type="date" aria-label={condolence ? "Service date" : "Event date"} value={form.event_date} onChange={set("event_date")}
+                              className="w-full rounded-xl border border-gold/30 bg-white py-3 pl-11 pr-3 text-sm outline-none focus:border-gold" />
+                          </label>
+                          <input placeholder={condolence ? "Area / service location" : "Area / venue"} value={form.district} onChange={set("district")}
+                            className="rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
+                        </div>
+                        <textarea placeholder={condolence ? "Notes on arrangements, timing or family customs" : "Notes — guest count, muhurtham time, preferences…"} rows={3} value={form.notes} onChange={set("notes")}
+                          className="w-full rounded-xl border border-gold/30 bg-white px-4 py-3 text-sm outline-none focus:border-gold" />
+                        <button type="submit" disabled={sending} data-testid="enquiry-form-submit"
+                          className="flex w-full items-center justify-center gap-2 rounded-full bg-verm px-6 py-4 text-sm font-bold uppercase tracking-widest text-ivory hover:bg-[#a82222] transition-colors disabled:opacity-60">
+                          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : previewOnly ? `Preview enquiry (${items.length})` : `Send enquiry (${enquiryItems.length})`}
+                        </button>
+                        {!previewOnly && <p className="text-center text-[11px] text-sage">Free to use · No hidden markups · Concierge follows up within hours</p>}
+                      </form>
+                    ) : (
+                      <p className="mt-6 text-sm text-sage">
+                        <Link to="/login" onClick={close} className="font-semibold underline">Sign in as a customer</Link> to send your enquiry.
+                      </p>
+                    )}
                   </>
                 )}
               </div>

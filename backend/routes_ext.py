@@ -336,15 +336,12 @@ async def put_basket(input: BasketIn, user=Depends(get_current_user)):
 # ---------------- enquiries & vendor leads ----------------
 
 @router.post("/enquiries")
-async def create_enquiry(input: EnquiryCreate, background: BackgroundTasks, request: Request):
+async def create_enquiry(input: EnquiryCreate, background: BackgroundTasks, user=Depends(get_current_user)):
+    if user.get("role") != "family":
+        raise HTTPException(status_code=403, detail="Sign in as a customer to send an enquiry.")
     doc = input.model_dump()
-    if any(request.cookies.get(key) for key in ("access_token", "refresh_token", "session_token")) or request.headers.get("Authorization"):
-        user = await get_current_user(request)
-        if user["role"] == "family":
-            doc["customer_id"] = user["user_id"]
+    doc["customer_id"] = user["user_id"]
     if any(item["offered_price"] is not None for item in doc["items"]):
-        if not doc.get("customer_id"):
-            raise HTTPException(status_code=403, detail="Sign in as a customer to send an offer.")
         if not (doc.get("notes") or "").strip():
             raise HTTPException(status_code=422, detail="Describe the service you are requesting.")
     doc["id"] = f"ENQ-{uuid.uuid4().hex[:12]}"
