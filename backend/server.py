@@ -7,7 +7,7 @@ from starlette.middleware.cors import CORSMiddleware
 import os
 
 from locations import CITY_PINCODES
-from seed_data import SAMPLE_CATEGORIES, build_vendors
+from seed_data import SAMPLE_CATEGORIES, build_condolence_vendors, build_vendors
 
 from db import connection, insert, one, query
 
@@ -141,9 +141,26 @@ async def get_vendors(
     q: Optional[str] = None,
     featured: Optional[bool] = None,
     limit: int = Query(60, ge=1, le=200),
+    condolence: Optional[bool] = None,
+    tradition: Optional[str] = None,
 ):
     filters = []
     params = []
+    if condolence:
+        filters.append("exists (select 1 from unnest(categories) tag where starts_with(tag, 'care:'))")
+        if tradition and tradition.strip():
+            filters.append(
+                "exists (select 1 from unnest(categories) tag where starts_with(tag, 'tradition:') "
+                "and strpos(lower(substr(tag, 11)), lower(%s)) > 0)"
+            )
+            params.append(tradition.strip())
+    elif condolence is False:
+        # Keep legacy uncategorized listings and vendors serving both occasions.
+        filters.append(
+            "(not exists (select 1 from unnest(categories) tag where starts_with(tag, 'care:')) "
+            "or exists (select 1 from unnest(categories) tag "
+            "where not starts_with(tag, 'care:') and not starts_with(tag, 'tradition:')))"
+        )
     if category and category not in ("all", "all-categories"):
         filters.append("%s = any(categories)")
         params.append(category)
@@ -190,6 +207,19 @@ async def startup():
             if not await one("select 1 from samarpana.vendors limit 1", conn=conn):
                 for vendor in build_vendors():
                     await insert("vendors", vendor, conn=conn, ignore_conflict=True)
+            demo_password = os.environ.get("SAMARPANA_DEMO_VENDOR_PASSWORD")
+            demo_password_hash = hash_password(demo_password) if demo_password else None
+            for vendor in build_condolence_vendors():
+                await insert("vendors", vendor, conn=conn, ignore_conflict=True)
+                if demo_password_hash:
+                    await insert("users", {
+                        "user_id": vendor["id"],
+                        "email": f"{vendor['id']}@example.com",
+                        "name": vendor["name"],
+                        "role": "vendor",
+                        "vendor_id": vendor["id"],
+                        "password_hash": demo_password_hash,
+                    }, conn=conn, ignore_conflict=True)
 
         admin_password = os.environ.get("ADMIN_PASSWORD")
         admin_email = os.environ.get("ADMIN_EMAIL", "concierge@samarpana.in").lower()

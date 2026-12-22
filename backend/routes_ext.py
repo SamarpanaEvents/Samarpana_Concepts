@@ -33,6 +33,7 @@ class EnquiryItem(BaseModel):
     vendor_name: str = ""
     title: str
     price: Optional[float] = None
+    offered_price: Optional[int] = Field(default=None, strict=True, gt=0, le=1_000_000_000)
 
 
 class EnquiryCreate(BaseModel):
@@ -341,6 +342,11 @@ async def create_enquiry(input: EnquiryCreate, background: BackgroundTasks, requ
         user = await get_current_user(request)
         if user["role"] == "family":
             doc["customer_id"] = user["user_id"]
+    if any(item["offered_price"] is not None for item in doc["items"]):
+        if not doc.get("customer_id"):
+            raise HTTPException(status_code=403, detail="Sign in as a customer to send an offer.")
+        if not (doc.get("notes") or "").strip():
+            raise HTTPException(status_code=422, detail="Describe the service you are requesting.")
     doc["id"] = f"ENQ-{uuid.uuid4().hex[:12]}"
     doc["status"] = "received"
     doc["created_at"] = _now().isoformat()
@@ -551,6 +557,10 @@ async def change_enquiry_status(input: StatusIn, *, vendor_id=None, customer_id=
             event.update(amount=input.amount, details=details)
         if input.status == "accepted" and current in {"quoted", "countered"}:
             event["amount"] = history[-1]["amount"]
+        elif input.status == "accepted" and item.get("offered_price") is not None:
+            event["amount"] = item["offered_price"]
+        if input.status in {"accepted", "declined"} and details:
+            event["details"] = details
         item.update(status=input.status, status_updated_at=event["at"], history=[*history, event])
         await update("enquiries", "id", input.enquiry_id, {"items": enquiry["items"]}, conn=conn)
     return {"ok": True, "status": input.status, "item": item}

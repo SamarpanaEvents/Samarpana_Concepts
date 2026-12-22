@@ -8,6 +8,7 @@ import { CartProvider } from "./context/CartContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import CartDrawer from "./components/CartDrawer";
+import Condolence from "./pages/Condolence";
 import Home from "./pages/Home";
 import Services from "./pages/Services";
 import CategoryPage from "./pages/CategoryPage";
@@ -84,6 +85,8 @@ const ProtectedRoute = ({ roles, children }) => {
 const AppRoutes = () => {
   return (
     <Routes>
+      <Route path="/condolence" element={<Condolence />} />
+      <Route path="/condolence/vendor/:id" element={<VendorProfile />} />
       <Route path="/" element={<Home />} />
       <Route path="/services" element={<Services />} />
       <Route path="/services/:slug" element={<CategoryPage />} />
@@ -102,6 +105,10 @@ const AppRoutes = () => {
   );
 };
 
+function SiteFooter() {
+  return useLocation().pathname.startsWith("/condolence") ? null : <Footer />;
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -114,7 +121,7 @@ export default function App() {
               <div className="grain min-h-screen bg-ivory">
                 <Navbar />
                 <AppRoutes />
-                <Footer />
+                <SiteFooter />
                 <CartDrawer />
               </div>
               <Toaster position="top-center" richColors theme="light" />

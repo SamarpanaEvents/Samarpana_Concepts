@@ -4,6 +4,7 @@ import { CheckCircle2, KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { api, formatApiError } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { Eyebrow } from "../components/Reveal";
+import { categoryName } from "../lib/condolence";
 import PasswordInput from "../components/PasswordInput";
 
 export default function Concierge() {
@@ -96,7 +97,7 @@ export default function Concierge() {
             <div key={l.id} className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-gold/25 bg-white p-5" data-testid={`lead-card-${l.id}`}>
               <div>
                 <p className="font-serif text-lg font-semibold text-pine">{l.business_name}</p>
-                <p className="mt-0.5 text-xs text-sage">{l.owner_name} · {l.phone} · {l.district || "—"} · {(l.categories || []).join(", ") || "no category"}</p>
+                <p className="mt-0.5 text-xs text-sage">{l.owner_name} · {l.phone} · {l.district || "—"} · {(l.categories || []).map(categoryName).join(", ") || "no category"}</p>
                 <p className="mt-0.5 text-[11px] text-sage/80">{l.email || "no email"} · {l.id}</p>
               </div>
               {l.status === "approved" ? (

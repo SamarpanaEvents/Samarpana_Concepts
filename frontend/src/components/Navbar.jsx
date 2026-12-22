@@ -25,6 +25,8 @@ export default function Navbar() {
   const { items, setOpen: setDrawerOpen } = useCart();
   const { user, logout } = useAuth();
   const location = useLocation();
+  const condolence = location.pathname.startsWith("/condolence");
+  const links = condolence ? [{ label: "Funeral services", to: "/condolence" }] : LINKS;
   const navigate = useNavigate();
   const roleLink = user ? ROLE_LINKS[user.role] : null;
 
@@ -54,9 +56,9 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 glass border-b border-gold/25">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
-        <Logo />
+        <Logo home={condolence ? "/condolence" : "/"} />
         <nav className="hidden lg:flex items-center gap-9">
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <a key={l.label} href={l.hash || l.to} onClick={go(l)} data-testid={`nav-link-${l.label.toLowerCase().replace(/\s+/g, "-")}`}
               className="text-[13px] font-semibold tracking-wide text-pine/80 hover:text-ink transition-colors duration-300 relative group">
               {l.label}
@@ -119,10 +121,10 @@ export default function Navbar() {
               Sign in
             </Link>
           )}
-          <Link to="/register" data-testid="header-register-vendor-btn"
-            className="hidden md:inline-flex items-center gap-2 rounded-full bg-pine px-5 py-3 text-[13px] font-semibold text-ivory hover:bg-ink transition-colors duration-300">
+          {location.pathname === "/" && <Link to="/register" data-testid="header-register-vendor-btn"
+            className="hidden lg:inline-flex items-center gap-2 rounded-full bg-pine px-5 py-3 text-[13px] font-semibold text-ivory hover:bg-ink transition-colors duration-300">
             List your business
-          </Link>
+          </Link>}
           <button className="lg:hidden grid h-11 w-11 place-items-center rounded-full border border-gold/40 text-pine" onClick={() => setOpen(!open)} aria-label="Menu">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -133,7 +135,7 @@ export default function Navbar() {
           <motion.nav initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             className="lg:hidden overflow-hidden border-t border-gold/20 bg-ivory/95">
             <div className="flex flex-col gap-1 px-6 py-4">
-              {LINKS.map((l) => (
+              {links.map((l) => (
                 <a key={l.label} href={l.hash || l.to} onClick={go(l)} className="rounded-xl px-3 py-3 font-serif text-2xl text-pine hover:bg-sand/70">
                   {l.label}
                 </a>
@@ -158,14 +160,26 @@ export default function Navbar() {
                     <Link to="/join" onClick={() => setOpen(false)} data-testid="mobile-join-link" className="block rounded-full bg-gold px-5 py-3.5 text-center text-sm font-bold text-ink">Create account</Link>
                   </>
                 )}
-                <Link to="/register" onClick={() => setOpen(false)} className="block rounded-full bg-pine px-5 py-3.5 text-center text-sm font-semibold text-ivory">
+                {location.pathname === "/" && <Link to="/register" onClick={() => setOpen(false)} className="block rounded-full bg-pine px-5 py-3.5 text-center text-sm font-semibold text-ivory">
                   List your business
-                </Link>
+                </Link>}
               </div>
             </div>
           </motion.nav>
         )}
       </AnimatePresence>
+      <nav aria-label="Occasion" className="mx-auto mb-2 flex w-fit rounded-full border border-pine/15 bg-white p-1 text-sm font-semibold text-pine">
+        {["Celebrations", "Condolence"].map((label, index) => {
+          const active = Boolean(index) === condolence;
+          return (
+            <Link key={label} to={index ? "/condolence" : "/"} aria-current={active ? "location" : undefined}
+              onClick={() => { setOpen(false); setMenu(false); }}
+              className={active ? "rounded-full bg-pine px-5 py-2 text-ivory" : "rounded-full px-5 py-2 hover:bg-pine/5"}>
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
     </header>
   );
 }

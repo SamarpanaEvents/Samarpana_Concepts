@@ -1,8 +1,8 @@
 const publicUrl = process.env.PUBLIC_URL || "";
 
-export default function Logo({ full = false }) {
+export default function Logo({ full = false, home = "/" }) {
   return (
-    <a href="/" aria-label="Samarpana Concepts home" data-testid="header-brand-logo"
+    <a href={home} aria-label={home === "/condolence" ? "Samarpana Concepts condolence services" : "Samarpana Concepts home"} data-testid="header-brand-logo"
       className="inline-flex shrink-0 items-center gap-2.5 sm:gap-3">
       {full ? (
         <img src={publicUrl + "/Logo1.webp"} alt="" width="1600" height="1371"

@@ -15,13 +15,14 @@ export default function EnquiryNegotiation({ enquiry, item, vendor = false, onUp
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [reply, setReply] = useState("");
   const history = item.history || [];
   const status = item.status || "pending";
   const latest = history[history.length - 1];
   const canOffer = vendor ? enquiry.tracked && ["pending", "quoted", "countered"].includes(status) : status === "quoted";
   const canAccept = vendor ? ["pending", "countered"].includes(status) : status === "quoted";
   const canDecline = vendor ? ["pending", "quoted", "countered"].includes(status) : status === "quoted";
-  const label = vendor ? "Send revised quote" : "Send counteroffer";
+  const label = vendor ? (status === "pending" ? "Reply with a quote" : "Send revised quote") : "Send counteroffer";
 
   async function submit(nextStatus, offer = {}) {
     setBusy(true);
@@ -50,6 +51,7 @@ export default function EnquiryNegotiation({ enquiry, item, vendor = false, onUp
           <p className="text-sm font-semibold text-pine">{item.title}</p>
           {!vendor && <p className="text-sm text-sage">{item.vendor_name || "Vendor"}</p>}
           <p className="text-xs text-sage">{item.price ? `Listed from ${inr(item.price)}` : "Custom quote"}</p>
+          {item.offered_price != null && <p className="text-sm font-semibold text-pine">Customer offer {inr(item.offered_price)}</p>}
         </div>
         <span className="rounded-full bg-sand px-3 py-1.5 text-xs font-semibold text-pine" data-testid={`item-status-${item.id}`}>
           {latest ? eventLabel(latest) : ({ accepted: "Vendor accepted", declined: "Vendor declined" }[status] || "Awaiting vendor")}
@@ -68,11 +70,17 @@ export default function EnquiryNegotiation({ enquiry, item, vendor = false, onUp
           ))}
         </ol>
       )}
+      {vendor && item.offered_price != null && status === "pending" && !editing && (
+        <label className="mt-3 block text-sm font-semibold text-pine">
+          Reply with your decision (optional)
+          <textarea className={field} rows={2} maxLength={2000} value={reply} onChange={(event) => setReply(event.target.value)} />
+        </label>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
-        {canAccept && <button type="button" className={button} disabled={busy} onClick={() => submit("accepted")}>
-          {status === "countered" ? "Accept counteroffer" : status === "quoted" ? "Accept quote" : "Accept enquiry"}
+        {canAccept && <button type="button" className={button} disabled={busy || editing} onClick={() => submit("accepted", { details: reply })}>
+          {status === "countered" ? "Accept counteroffer" : status === "quoted" ? "Accept quote" : item.offered_price != null ? "Accept offer" : "Accept enquiry"}
         </button>}
-        {canDecline && <button type="button" className={button} disabled={busy} onClick={() => submit("declined")}>Decline</button>}
+        {canDecline && <button type="button" className={button} disabled={busy || editing} onClick={() => submit("declined", { details: reply })}>Decline</button>}
         {canOffer && <button type="button" className={button} disabled={busy} onClick={() => setEditing(!editing)}>
           {editing ? "Cancel" : label}
         </button>}
