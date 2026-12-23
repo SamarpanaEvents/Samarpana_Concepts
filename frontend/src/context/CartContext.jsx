@@ -27,9 +27,9 @@ export const CartProvider = ({ children }) => {
         const remote = r.data.items || [];
         if (remote.length) {
           setItems((prev) => {
-            if (prev.length) return prev;
+            if (prev.some((item) => !item.demo)) return prev;
             adopting.current = true;
-            return remote;
+            return [...remote, ...prev];
           });
         }
       }).catch(() => {});
@@ -43,7 +43,7 @@ export const CartProvider = ({ children }) => {
       adopting.current = false;
       return;
     }
-    if (userId) api.put("/basket", { items }).catch(() => {});
+    if (userId) api.put("/basket", { items: items.filter((item) => !item.demo) }).catch(() => {});
   }, [items, userId]);
 
   const addItem = (item) => {
